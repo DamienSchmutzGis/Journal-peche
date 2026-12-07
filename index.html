@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Journal de pêche</title>
+<meta name="claude:search" content="Application de journal de pêche pour téléphone : on démarre une session leurre ou posé, en bateau ou du bord, puis on enregistre chaque prise avec position GPS, espèce, taille, poids et photo. Thème vert foncé, gros boutons, fonctionne hors ligne, export vers QGIS.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f2a1e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="lib/leaflet.css">
+<style>
+:root{--bg:#0f2a1e;--card:#17382b;--card2:#1e4636;--line:#2b5a46;--txt:#eaf3ec;--mut:#9fbcaa;--acc:#7bd88f;--gold:#e3b341;--red:#e57373;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:700;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+#app{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(96px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:flex-end;justify-content:space-between;margin:4px 2px 12px}
+.top h1{font-size:26px}.sub{color:var(--mut);font-size:14px;margin-top:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.card h3{font-size:17px;margin-bottom:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;border:0;border-radius:16px;background:var(--acc);color:#07210f;font-weight:700;font-size:18px;cursor:pointer}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.warn{background:transparent;color:var(--red);border:1px solid var(--red)}
+.btn.small{min-height:44px;font-size:15px;border-radius:12px}
+.btn:active{filter:brightness(.9)}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:48px;border:0;border-radius:10px;background:transparent;color:var(--mut);font-weight:600;cursor:pointer}
+.seg button.on{background:var(--acc);color:#07210f}
+.lbl{display:block;color:var(--mut);font-size:13px;margin:12px 0 6px}
+.in,select.in{width:100%;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:17px}
+textarea.in{padding:10px 12px;min-height:80px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;padding:0 16px;border-radius:23px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-weight:600;cursor:pointer}
+.chip.on{background:var(--acc);color:#07210f;border-color:var(--acc)}
+.map{height:170px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0b1f16;position:relative}
+.map.tall{height:230px}
+.nomap{display:flex;align-items:center;justify-content:center;height:100%;color:var(--mut);padding:12px;text-align:center;font-size:14px}
+.gps{display:inline-block;font-size:13px;padding:3px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--mut)}
+.gps.ok{color:var(--acc);border-color:var(--acc)}
+.counters{display:flex;gap:10px;margin:12px 0}
+.counters div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.counters b{display:block;font-family:Georgia,serif;font-size:26px}
+.counters span{font-size:12px;color:var(--mut)}
+.item{display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:1px solid var(--line);cursor:pointer}
+.item:first-of-type{border-top:0}
+.item .big{font-family:Georgia,serif;font-size:20px;min-width:62px}
+.item .m{flex:1;min-width:0}.item .m small{display:block;color:var(--mut)}
+.tab{position:fixed;left:0;right:0;bottom:0;background:#0b2016;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.tab button{flex:1;min-height:62px;border:0;background:transparent;color:var(--mut);font-weight:600;font-size:13px;cursor:pointer}
+.tab button.on{color:var(--acc)}
+.tab button i{display:block;font-style:normal;font-size:22px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#0b2016;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;max-width:520px;margin:0 auto}
+.timer{font-family:Georgia,serif;font-size:28px;color:var(--gold)}
+.rod{border-left:5px solid var(--line)}.rod.on{border-left-color:var(--acc)}
+.pill{font-size:12px;padding:2px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);color:var(--mut)}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--acc);color:#07210f;padding:10px 18px;border-radius:20px;font-weight:700;z-index:9999;box-shadow:0 4px 18px #0008}
+.mut{color:var(--mut)}.empty{color:var(--mut);text-align:center;padding:18px 0}
+.leaflet-container{background:#0b1f16;font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="lib/leaflet.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script>
+const LISTES={"appat": ["Bouillette", "Pop-up", "Pellet", "Maïs", "Vers", "Poisson mort", "Autre"], "espece": ["Carpe commune", "Carpe miroir", "Carpe cuir", "Carpe amour", "Brochet", "Sandre", "Perche", "Silure", "Tanche", "Brème", "Gardon", "Rotengle", "Chevaine", "Corégone (palée)", "Truite", "Lotte", "Anguille", "Autre"], "garde": ["Gardé", "Relâché"], "leurre_couleur": ["Naturel", "Blanc", "Chartreuse", "Noir", "Rouge", "Orange", "Motif perche", "Autre"], "leurre_type": ["Shad", "Jerkbait", "Crankbait", "Swimbait", "Jig", "Cuillère", "Spinnerbait", "Popper", "Autre"], "technique": ["Lancer", "Traîne", "Verticale"]};
+const SEED=[{"date_heure": "2025-04-16 17:00:00", "espece": "Brochet", "taille_cm": 60.0, "poids_kg": null, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.097178, "lat": 46.951687}, {"date_heure": "2025-06-15 09:38:16", "espece": "Brochet", "taille_cm": 61.0, "poids_kg": 2.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.119155, "lat": 46.948018}, {"date_heure": "2025-06-20 20:58:05", "espece": "Brochet", "taille_cm": 52.0, "poids_kg": 1.5, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.119922, "lat": 46.945804}, {"date_heure": "2025-06-20 21:28:33", "espece": "Brochet", "taille_cm": 57.0, "poids_kg": 2.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.113871, "lat": 46.950486}, {"date_heure": "2025-07-04 20:13:38", "espece": "Brochet", "taille_cm": 102.0, "poids_kg": 7.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.111037, "lat": 46.949559}, {"date_heure": "2025-06-29 08:50:16", "espece": "Brochet", "taille_cm": 47.0, "poids_kg": 1.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.065741, "lat": 46.940759}, {"date_heure": "2026-04-16 15:52:00", "espece": "Brochet", "taille_cm": 61.0, "poids_kg": 2.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.093175, "lat": 46.950179}, {"date_heure": "2026-05-23 11:32:26", "espece": "Brochet", "taille_cm": 55.0, "poids_kg": 1.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.085304, "lat": 46.947244}, {"date_heure": "2026-06-21 19:39:43", "espece": "Brochet", "taille_cm": 47.0, "poids_kg": null, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.112589, "lat": 46.953201}, {"date_heure": "2026-08-12 11:55:39", "espece": "Autre", "taille_cm": 45.0, "poids_kg": 1.5, "plan_eau": null, "remarques": "Tassergal (hors Morat, position en Camargue)", "lon": 4.446416, "lat": 43.454366}, {"date_heure": "2026-09-17 17:19:13", "espece": "Brochet", "taille_cm": 65.0, "poids_kg": 2.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.111992, "lat": 46.953865}, {"date_heure": "2026-09-19 09:47:31", "espece": "Brochet", "taille_cm": 60.0, "poids_kg": 1.5, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.112017, "lat": 46.952596}, {"date_heure": "2026-09-30 18:47:14", "espece": "Brochet", "taille_cm": 55.0, "poids_kg": null, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.11204, "lat": 46.951686}, {"date_heure": "2026-09-30 18:51:57", "espece": "Brochet", "taille_cm": 50.0, "poids_kg": null, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.112219, "lat": 46.951833}, {"date_heure": "2026-09-30 19:27:20", "espece": "Brochet", "taille_cm": 50.0, "poids_kg": null, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.112477, "lat": 46.951714}, {"date_heure": "2026-10-20 16:33:24", "espece": "Brochet", "taille_cm": 47.0, "poids_kg": 1.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.113218, "lat": 46.953599}, {"date_heure": "2026-10-20 16:43:00", "espece": "Brochet", "taille_cm": 45.0, "poids_kg": 1.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.111569, "lat": 46.953615}, {"date_heure": null, "espece": "Brochet", "taille_cm": 51.0, "poids_kg": null, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.106111, "lat": 46.954354}];
+const PLAN_EAU='Lac de Morat',CENTRE=[46.9265,7.1127];
+const FAV=['Brochet','Perche','Sandre','Carpe commune','Carpe miroir','Silure'];
+/* ---------- base de données locale (IndexedDB) ---------- */
+let db;
+const openDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('journal_peche',1);
+ r.onupgradeneeded=()=>{const d=r.result;['sessions','prises','poses','photos'].forEach(n=>d.createObjectStore(n,{keyPath:'id',autoIncrement:true}));d.createObjectStore('kv')};
+ r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)});
+const rq=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const st=(s,m)=>db.transaction(s,m||'readonly').objectStore(s);
+const all=s=>rq(st(s).getAll());
+const get=(s,k)=>rq(st(s).get(k));
+const put=async(s,o)=>{const k=await rq(st(s,'readwrite').put(o));o.id=k;return o};
+const del=(s,k)=>rq(st(s,'readwrite').delete(k));
+const kvGet=k=>rq(st('kv').get(k));const kvSet=(k,v)=>rq(st('kv','readwrite').put(v,k));
+/* ---------- utilitaires ---------- */
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const nowStr=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const toDate=s=>s?new Date(s.replace(' ','T')):null;
+const hhmm=s=>s?s.slice(11,16):'';
+const dmy=s=>s?`${s.slice(8,10)}.${s.slice(5,7)}.${s.slice(0,4)}`:'sans date';
+const dur=ms=>{ms=Math.max(0,ms);const m=Math.floor(ms/60000);return m<60?`${m} min`:`${Math.floor(m/60)} h ${pad(m%60)}`};
+const clock=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000);return `${pad(Math.floor(s/3600))}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{v=String(v).replace(',','.').trim();return v===''||isNaN(+v)?null:+v};
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+/* ---------- état ---------- */
+let S={view:'home',sessions:[],prises:[],poses:[],active:null,draft:null,support:'Bateau',back:'home',poseForm:null};
+let fix=null,watchId=null,map=null,tick=null;
+async function load(){S.sessions=await all('sessions');S.prises=await all('prises');S.poses=await all('poses');
+ S.active=S.sessions.find(s=>!s.fin)||null;if(S.active)startGPS()}
+function startGPS(){if(watchId!=null||!navigator.geolocation)return;
+ watchId=navigator.geolocation.watchPosition(p=>{fix={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};gpsBadge()},()=>gpsBadge(),{enableHighAccuracy:true,maximumAge:5000,timeout:30000})}
+function stopGPS(){if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}}
+const fresh=()=>fix&&Date.now()-fix.t<180000;
+function gpsBadge(){document.querySelectorAll('.gps').forEach(e=>{if(fresh()){e.textContent=`GPS ±${Math.round(fix.acc)} m`;e.classList.add('ok')}else{e.textContent='GPS en attente';e.classList.remove('ok')}})}
+function getFixOnce(){return new Promise(res=>{if(!navigator.geolocation)return res(null);
+ navigator.geolocation.getCurrentPosition(p=>{fix={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};gpsBadge();res(fix)},()=>res(null),{enableHighAccuracy:true,timeout:15000,maximumAge:10000})})}
+/* ---------- carte ---------- */
+function mkMap(id,opts={}){
+ const el=document.getElementById(id);if(!el)return null;
+ if(!window.L){el.innerHTML='<div class="nomap">Carte indisponible hors ligne (première ouverture sans réseau)</div>';return null}
+ const m=L.map(el,{zoomControl:false,attributionControl:false,center:opts.center||CENTRE,zoom:opts.zoom||15,maxZoom:19});
+ L.tileLayer('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg',{maxNativeZoom:18,maxZoom:19,crossOrigin:true}).addTo(m);
+ setTimeout(()=>m.invalidateSize(),50);return m}
+const dot=(m,ll,col,r)=>L.circleMarker(ll,{radius:r||7,color:'#fff',weight:2,fillColor:col,fillOpacity:1}).addTo(m);
+function killMap(){if(map){map.remove();map=null}}
+/* ---------- navigation ---------- */
+function go(v,extra){Object.assign(S,extra||{});S.view=v;render();window.scrollTo(0,0)}
+function render(){killMap();const a=$('#app');let h='';
+ if(S.view==='home')h=vHome();else if(S.view==='session')h=S.active&&S.active.mode==='Posé'?vPose():vLeurre();
+ else if(S.view==='prise')h=vPrise();else if(S.view==='hist')h=vHist();else if(S.view==='reg')h=vReg();
+ a.innerHTML=h+(S.view==='prise'?'':tabbar());after();gpsBadge()}
+function tabbar(){const t=(v,i,l)=>`<button class="${S.view===v||(v==='home'&&S.view==='session')?'on':''}" data-go="${v}"><i>${i}</i>${l}</button>`;
+ return `<div class="tab">${t('home','🎣','Accueil')}${t('hist','📖','Journal')}${t('reg','⚙️','Réglages')}</div>`}
+/* ---------- accueil ---------- */
+function vHome(){
+ const n=S.prises.length,sorties=S.sessions.filter(s=>s.fin).length;
+ const last=[...S.prises].sort((a,b)=>(b.date_heure||'').localeCompare(a.date_heure||'')).slice(0,4);
+ let h=`<div class="top"><div><h1>Journal de pêche</h1><div class="sub">${PLAN_EAU}</div></div><span class="gps"></span></div>`;
+ if(S.active){const s=S.active;
+  h+=`<div class="card"><h3>Session en cours · ${s.mode}</h3><div class="sub" style="margin:-6px 0 12px">Départ ${hhmm(s.debut)} · <span data-dur="${s.debut}"></span> · ${s.support}</div><button class="btn" data-go="session">Reprendre la session</button></div>`}
+ else{h+=`<div class="card"><h3>Démarrer une session</h3><div class="seg" id="sup"><button class="${S.support==='Bateau'?'on':''}" data-sup="Bateau">⛵ Bateau</button><button class="${S.support==='Bord'?'on':''}" data-sup="Bord">🏞️ Bord</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn" data-start="Leurre">🎣 Leurre</button><button class="btn" data-start="Posé">⏱️ Posé</button></div></div>`}
+ h+=`<div class="counters"><div><b>${n}</b><span>prises</span></div><div><b>${sorties}</b><span>sorties</span></div><div><b>${new Set(S.prises.map(p=>p.espece)).size}</b><span>espèces</span></div></div>`;
+ h+=`<div class="card"><h3>Dernières prises</h3>${last.length?last.map(itemPrise).join(''):'<div class="empty">Aucune prise pour le moment.</div>'}</div>`;
+ if(!S.prises.length&&SEED.length)h+=`<div class="card"><h3>Tes anciennes prises</h3><p class="mut" style="margin:0 0 10px">${SEED.length} prises du gpkg sont prêtes à être importées.</p><button class="btn sec" data-act="seed">Importer mes anciennes prises</button></div>`;
+ return h}
+function itemPrise(p){return `<div class="item" data-edit="${p.id}"><div class="big">${p.taille_cm!=null?p.taille_cm+' cm':'—'}</div><div class="m"><b>${esc(p.espece||'?')}${p.nombre>1?' ×'+p.nombre:''}</b><small>${dmy(p.date_heure)} ${hhmm(p.date_heure)}${p.poids_kg!=null?' · '+p.poids_kg+' kg':''}${p.technique?' · '+p.technique:''}</small></div><span class="mut">${p.photo_id?'📷':''}${p.lat==null?'📍?':''}</span></div>`}
+/* ---------- session leurre ---------- */
+function vLeurre(){const s=S.active;if(!s)return vHome();
+ const ps=S.prises.filter(p=>p.session_id===s.id).sort((a,b)=>b.date_heure.localeCompare(a.date_heure));
+ const esp=new Set(ps.map(p=>p.espece)).size,max=Math.max(0,...ps.map(p=>p.taille_cm||0));
+ return `<div class="top"><div><h1>Session leurre</h1><div class="sub">Départ ${hhmm(s.debut)} · <span data-dur="${s.debut}"></span> · ${s.support}</div></div><span class="gps"></span></div>
+ <div class="map" id="map"></div>
+ <div class="counters"><div><b>${ps.length}</b><span>prises</span></div><div><b>${esp}</b><span>espèces</span></div><div><b>${max||'—'}</b><span>plus grand (cm)</span></div></div>
+ <button class="btn" style="min-height:76px;font-size:22px" data-new="1">＋ Nouvelle prise</button>
+ <div class="card" style="margin-top:12px"><h3>Prises de la session</h3>${ps.length?ps.map(itemPrise).join(''):'<div class="empty">Pas encore de prise. Bonne pêche !</div>'}</div>
+ <button class="btn warn" data-act="end">Terminer la session</button>`}
+/* ---------- session posé ---------- */
+function activePose(c){return S.poses.find(p=>p.session_id===S.active.id&&p.canne===c&&!p.relevee)}
+function vPose(){const s=S.active;
+ let h=`<div class="top"><div><h1>Session posé</h1><div class="sub">Départ ${hhmm(s.debut)} · <span data-dur="${s.debut}"></span> · ${s.support}</div></div><span class="gps"></span></div><div class="map" id="map"></div><div style="height:12px"></div>`;
+ for(let c=1;c<=3;c++){const p=activePose(c);
+  if(S.poseForm===c){h+=`<div class="card rod"><h3>Canne ${c} · mise à l'eau</h3><label class="lbl">Appât</label><select class="in" id="pf_appat">${LISTES.appat.map(a=>`<option>${a}</option>`).join('')}</select><label class="lbl">Amorçage</label><input class="in" id="pf_amor" placeholder="ex. 1 kg de bouillettes"><div class="row" style="margin-top:14px"><button class="btn sec" data-pfcancel="1">Annuler</button><button class="btn" data-pfok="${c}">Mettre à l'eau</button></div></div>`}
+  else if(p){const nb=S.prises.filter(x=>x.pose_id===p.id).length;
+   h+=`<div class="card rod on"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Canne ${c}</h3><span class="pill">${esc(p.appat||'')}${p.amorcage?' · '+esc(p.amorcage):''}</span></div>
+   <div class="timer" data-since="${p.mise_a_l_eau}" style="margin:8px 0"></div><div class="mut" style="font-size:13px;margin-bottom:10px">À l'eau depuis ${hhmm(p.mise_a_l_eau)}${nb?' · '+nb+' prise'+(nb>1?'s':''):''}</div>
+   <div class="row"><button class="btn" data-touche="${p.id}">🐟 Touche</button><button class="btn sec" data-releve="${p.id}">Relevée</button></div></div>`}
+  else h+=`<div class="card rod"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Canne ${c}</h3><span class="pill">hors de l'eau</span></div><button class="btn sec" style="margin-top:10px" data-pfopen="${c}">Mettre à l'eau</button></div>`}
+ return h+`<button class="btn warn" data-act="end">Terminer la session</button>`}
+/* ---------- fiche prise ---------- */
+function newDraft(extra){const l=S.last||{};
+ return Object.assign({technique:l.technique||'Lancer',leurre_type:l.leurre_type||'Shad',leurre_couleur:l.leurre_couleur||'Naturel',espece:'Brochet',nombre:1,taille_cm:null,poids_kg:null,garde:'Relâché',profondeur_m:null,remarques:'',date_heure:nowStr(),src:'GPS'},extra||{})}
+const isLeurre=d=>!d.pose_id&&(d.technique_on||(S.active&&S.active.mode==='Leurre'&&!d.id));
+function vPrise(){const d=S.draft,s=S.active,pose=d.pose_id?S.poses.find(p=>p.id===d.pose_id):null;
+ const spPlus=LISTES.espece.filter(e=>!FAV.includes(e));
+ const seg=(k,arr)=>`<div class="seg">${arr.map(v=>`<button class="${d[k]===v?'on':''}" data-seg="${k}|${v}">${v}</button>`).join('')}</div>`;
+ const sel=(k,arr)=>`<select class="in" data-sel="${k}">${arr.map(v=>`<option ${d[k]===v?'selected':''}>${v}</option>`).join('')}</select>`;
+ return `<div class="top"><div><h1>${d.id?'Modifier la prise':'Nouvelle prise'}</h1><div class="sub">${pose?'Canne '+pose.canne+' · ':''}${dmy(d.date_heure)} ${hhmm(d.date_heure)}</div></div><span class="gps"></span></div>
+ <div class="card"><h3>Position</h3><div class="map tall" id="map"></div><div class="row" style="margin-top:10px"><button class="btn sec small" data-act="mypos">📍 Ma position</button><button class="btn sec small" data-act="center">🎯 Point au centre</button></div>
+ <div class="sub" id="posinfo" style="margin-top:8px">${posText()}</div></div>
+ ${isLeurre(d)?`<div class="card"><h3>Technique</h3>${seg('technique',LISTES.technique)}<label class="lbl">Leurre</label><div class="row">${sel('leurre_type',LISTES.leurre_type)}${sel('leurre_couleur',LISTES.leurre_couleur)}</div></div>`:''}
+ <div class="card"><h3>Poisson</h3><div class="chips">${FAV.map(e=>`<button class="chip ${d.espece===e?'on':''}" data-esp="${e}">${e}</button>`).join('')}</div>
+ <label class="lbl">Autre espèce</label><select class="in" data-sel="espece"><option value="">—</option>${spPlus.map(v=>`<option ${d.espece===v?'selected':''}>${v}</option>`).join('')}</select>
+ ${d.espece==='Perche'?`<label class="lbl">Nombre de perches</label><div class="row"><input class="in" id="f_nombre" inputmode="numeric" value="${d.nombre}"><button class="btn sec small" data-nb="1">+1</button><button class="btn sec small" data-nb="5">+5</button><button class="btn sec small" data-nb="10">+10</button></div>`:''}
+ <div class="row"><div><label class="lbl">Taille (cm)</label><input class="in" id="f_taille" inputmode="decimal" value="${d.taille_cm??''}"></div><div><label class="lbl">Poids (kg)</label><input class="in" id="f_poids" inputmode="decimal" value="${d.poids_kg??''}"></div></div>
+ <label class="lbl">Gardé ou relâché</label>${seg('garde',LISTES.garde)}</div>
+ <div class="card"><h3>Photo</h3><label class="btn sec" style="cursor:pointer">📷 ${d.photoBlob||d.photo_id?'Changer la photo':'Prendre ou choisir une photo'}<input type="file" accept="image/*" id="f_photo" hidden></label><div id="ph" class="mut" style="margin-top:8px;font-size:14px">${d.photoBlob?'Photo prête : '+esc(d.photoName||''):d.photo_id?'Photo enregistrée.':''}</div></div>
+ <div class="card"><h3>Détails</h3><label class="lbl">Profondeur (m), facultatif</label><input class="in" id="f_prof" inputmode="decimal" value="${d.profondeur_m??''}"><div class="sub" style="margin-top:4px">Le calcul automatique avec la bathymétrie viendra dans une prochaine version.</div><label class="lbl">Remarques</label><textarea class="in" id="f_rem">${esc(d.remarques)}</textarea></div>
+ ${d.id?`<button class="btn warn" data-act="delprise" style="margin-bottom:12px">Supprimer cette prise</button>`:''}
+ <div class="bar"><button class="btn sec" data-act="cancelprise" style="flex:1">Annuler</button><button class="btn" data-act="saveprise" style="flex:2">Enregistrer</button></div>`}
+function posText(){const d=S.draft;if(d.lat==null)return 'Aucune position : touche la carte ou utilise ta position.';
+ return `${d.lat.toFixed(5)}, ${d.lon.toFixed(5)} · ${d.src==='GPS'?'GPS'+(d.acc!=null?' ±'+Math.round(d.acc)+' m':''):'point placé à la main'}`}
+/* ---------- journal ---------- */
+function vHist(){const ps=[...S.prises].sort((a,b)=>(b.date_heure||'').localeCompare(a.date_heure||''));
+ const ss=[...S.sessions].sort((a,b)=>b.debut.localeCompare(a.debut));
+ return `<div class="top"><div><h1>Journal</h1><div class="sub">${ps.length} prises · ${ss.length} sessions</div></div></div>
+ <div class="card"><h3>Prises</h3>${ps.length?ps.map(itemPrise).join(''):'<div class="empty">Aucune prise.</div>'}</div>
+ <div class="card"><h3>Sessions</h3>${ss.length?ss.map(s=>`<div class="item" style="cursor:default"><div class="big">${s.mode==='Leurre'?'🎣':'⏱️'}</div><div class="m"><b>${dmy(s.debut)} · ${s.mode} · ${s.support}</b><small>${hhmm(s.debut)}${s.fin?' → '+hhmm(s.fin)+' ('+dur(toDate(s.fin)-toDate(s.debut))+')':' · en cours'} · ${S.prises.filter(p=>p.session_id===s.id).length} prises</small></div></div>`).join(''):'<div class="empty">Aucune session.</div>'}</div>`}
+/* ---------- réglages / export ---------- */
+function vReg(){return `<div class="top"><div><h1>Réglages</h1><div class="sub">Données et export</div></div></div>
+ <div class="card"><h3>Exporter pour QGIS</h3><p class="mut" style="margin:0 0 12px;font-size:14px">Un fichier zip avec prises.csv, poses.csv, sessions.csv et les photos (dossier DCIM). Positions en WGS84 (EPSG:4326), prêtes pour l'import décrit dans le guide.</p><button class="btn" data-act="export">Exporter (zip)</button></div>
+ <div class="card"><h3>Sauvegarde complète</h3><p class="mut" style="margin:0 0 12px;font-size:14px">Un fichier JSON avec tout ce que contient l'app. Garde-le dans OneDrive.</p><button class="btn sec" data-act="backup">Télécharger la sauvegarde</button>
+ <label class="btn sec" style="margin-top:10px;cursor:pointer">Restaurer une sauvegarde<input type="file" accept=".json,application/json" id="restore" hidden></label></div>
+ ${SEED.length?`<div class="card"><h3>Anciennes prises</h3><p class="mut" style="margin:0 0 12px;font-size:14px">Importe les ${SEED.length} prises du gpkg (une seule fois).</p><button class="btn sec" data-act="seed">Importer mes anciennes prises</button></div>`:''}
+ <div class="card"><h3>Stockage</h3><p class="mut" style="margin:0;font-size:14px" id="storage">…</p></div>`}
+/* ---------- après rendu : cartes, minuteurs ---------- */
+function after(){
+ if(S.view==='session'&&S.active){map=mkMap('map',{center:lastPoint()||CENTRE,zoom:15});if(map){
+   S.prises.filter(p=>p.session_id===S.active.id&&p.lat!=null).forEach(p=>dot(map,[p.lat,p.lon],'#e3b341',6));
+   S.poses.filter(p=>p.session_id===S.active.id&&!p.relevee&&p.lat!=null).forEach(p=>dot(map,[p.lat,p.lon],'#7bd88f',9).bindTooltip('C'+p.canne,{permanent:true,direction:'top',offset:[0,-6]}));
+   if(fresh())dot(map,[fix.lat,fix.lon],'#4aa3ff',6)}}
+ if(S.view==='prise'){const d=S.draft;map=mkMap('map',{center:d.lat!=null?[d.lat,d.lon]:(lastPoint()||CENTRE),zoom:d.lat!=null?17:15});if(map){
+   map.on('click',e=>{setPoint(e.latlng.lat,e.latlng.lng,'Manuel')});drawPoint()}}
+ if(S.view==='reg'&&navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{const el=$('#storage');if(el)el.textContent=`${(e.usage/1048576).toFixed(1)} Mo utilisés sur l'appareil.`});
+ else if(S.view==='reg'){const el=$('#storage');if(el)el.textContent='Stockage local actif.'}
+ tickNow()}
+let pm=null;
+function drawPoint(){const d=S.draft;if(!map)return;if(pm){pm.remove();pm=null}if(d.lat!=null){pm=dot(map,[d.lat,d.lon],'#e3b341',9)}}
+function setPoint(lat,lon,src,acc){const d=S.draft;d.lat=lat;d.lon=lon;d.src=src;d.acc=acc??null;drawPoint();const e=$('#posinfo');if(e)e.textContent=posText()}
+function lastPoint(){if(fresh())return[fix.lat,fix.lon];const p=[...S.prises].reverse().find(x=>x.lat!=null);return p?[p.lat,p.lon]:null}
+function tickNow(){document.querySelectorAll('[data-dur]').forEach(e=>e.textContent=dur(Date.now()-toDate(e.dataset.dur)));
+ document.querySelectorAll('[data-since]').forEach(e=>e.textContent=clock(Date.now()-toDate(e.dataset.since)))}
+/* ---------- actions ---------- */
+function readForm(){const d=S.draft;if(!d)return;
+ const g=id=>document.getElementById(id);
+ if(g('f_taille'))d.taille_cm=num(g('f_taille').value);if(g('f_poids'))d.poids_kg=num(g('f_poids').value);
+ if(g('f_prof'))d.profondeur_m=num(g('f_prof').value);if(g('f_rem'))d.remarques=g('f_rem').value;
+ if(g('f_nombre'))d.nombre=Math.max(1,parseInt(g('f_nombre').value)||1)}
+async function resizePhoto(file){const bmp=await createImageBitmap(file).catch(()=>null);if(!bmp)return file;
+ const k=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+ c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85))}
+async function startSession(mode){const s=await put('sessions',{plan_eau:PLAN_EAU,debut:nowStr(),fin:null,mode,support:S.support});
+ await load();startGPS();getFixOnce();go('session')}
+async function openNew(extra){S.back='session';S.draft=newDraft(extra);
+ if(!extra||extra.lat==null){if(fresh())Object.assign(S.draft,{lat:fix.lat,lon:fix.lon,acc:fix.acc,src:'GPS'});else{const f=await getFixOnce();if(f)Object.assign(S.draft,{lat:f.lat,lon:f.lon,acc:f.acc,src:'GPS'})}}
+ go('prise')}
+async function savePrise(){readForm();const d=S.draft;
+ if(!d.espece){toast('Choisis une espèce');return}
+ if(d.lat==null&&!confirm('Aucune position. Enregistrer quand même ?'))return;
+ let photo_id=d.photo_id||null;
+ if(d.photoBlob){const ph=await put('photos',{blob:d.photoBlob,date:d.date_heure,name:'DCIM/'+d.date_heure.replace(/[- :]/g,'').slice(0,15)+'.jpg'});photo_id=ph.id}
+ const o={id:d.id,session_id:d.session_id??(S.active?S.active.id:null),pose_id:d.pose_id||null,plan_eau:PLAN_EAU,date_heure:d.date_heure,espece:d.espece,nombre:d.nombre||1,taille_cm:d.taille_cm,poids_kg:d.poids_kg,garde:d.garde,photo_id,
+  technique:null,leurre_type:null,leurre_couleur:null,profondeur_m:d.profondeur_m,profondeur_source:d.profondeur_m!=null?'Manuel':null,precision_gps_m:d.acc!=null?Math.round(d.acc*10)/10:null,lat:d.lat,lon:d.lon,importe:d.importe||0,remarques:d.remarques||null};
+ if(isLeurre(d)){o.technique=d.technique;o.leurre_type=d.leurre_type;o.leurre_couleur=d.leurre_couleur;S.last={technique:d.technique,leurre_type:d.leurre_type,leurre_couleur:d.leurre_couleur};await kvSet('last',S.last)}
+
+ if(o.id==null)delete o.id;
+ if(d.pose_id){const p=S.poses.find(x=>x.id===d.pose_id);if(p){p.resultat='Touche';await put('poses',p)}}
+ await put('prises',o);await load();S.draft=null;toast('Prise enregistrée ✓');
+ go(S.active&&S.back==='session'?'session':(S.back||'home'))}
+function csv(rows,cols){const q=v=>{if(v==null)return'';v=String(v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ return '﻿'+cols.join(',')+'\n'+rows.map(r=>cols.map(c=>q(r[c])).join(',')).join('\n')+'\n'}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+async function doExport(){if(!window.JSZip){toast('Export indisponible (JSZip non chargé)');return}
+ const z=new JSZip(),photos=await all('photos'),pm=Object.fromEntries(photos.map(p=>[p.id,p]));
+ const pr=S.prises.map(p=>({fid:p.id,date_heure:p.date_heure,espece:p.espece,nombre:p.nombre,taille_cm:p.taille_cm,poids_kg:p.poids_kg,garde:p.garde,longitude:p.lon,latitude:p.lat,session_id:p.session_id,pose_id:p.pose_id,plan_eau:p.plan_eau,technique:p.technique,leurre_type:p.leurre_type,leurre_couleur:p.leurre_couleur,profondeur_m:p.profondeur_m,profondeur_source:p.profondeur_source,precision_gps_m:p.precision_gps_m,importe:p.importe,photo:p.photo_id&&pm[p.photo_id]?pm[p.photo_id].name:'',remarques:p.remarques}));
+ z.file('prises.csv',csv(pr,Object.keys(pr[0]||{fid:1,date_heure:1,espece:1,nombre:1,taille_cm:1,poids_kg:1,garde:1,longitude:1,latitude:1,session_id:1,pose_id:1,plan_eau:1,technique:1,leurre_type:1,leurre_couleur:1,profondeur_m:1,profondeur_source:1,precision_gps_m:1,importe:1,photo:1,remarques:1})));
+ z.file('sessions.csv',csv(S.sessions.map(s=>({session_id:s.id,plan_eau:s.plan_eau,debut:s.debut,fin:s.fin,mode:s.mode,support:s.support})),['session_id','plan_eau','debut','fin','mode','support']));
+ z.file('poses.csv',csv(S.poses.map(p=>({pose_id:p.id,session_id:p.session_id,canne:p.canne,appat:p.appat,amorcage:p.amorcage,mise_a_l_eau:p.mise_a_l_eau,relevee:p.relevee,resultat:p.resultat,longitude:p.lon,latitude:p.lat,precision_gps_m:p.acc})),['pose_id','session_id','canne','appat','amorcage','mise_a_l_eau','relevee','resultat','longitude','latitude','precision_gps_m']));
+ photos.forEach(p=>z.file(p.name,p.blob));
+ dl(await z.generateAsync({type:'blob'}),'journal_peche_'+nowStr().slice(0,10)+'.zip');toast('Export prêt')}
+async function backup(){const photos=await all('photos');
+ const ph=await Promise.all(photos.map(p=>new Promise(r=>{const f=new FileReader();f.onload=()=>r({...p,blob:f.result});f.readAsDataURL(p.blob)})));
+ dl(new Blob([JSON.stringify({v:1,sessions:S.sessions,prises:S.prises,poses:S.poses,photos:ph})],{type:'application/json'}),'sauvegarde_peche_'+nowStr().slice(0,10)+'.json')}
+async function restore(file){const j=JSON.parse(await file.text());if(!j.prises)return toast('Fichier non reconnu');
+ if(!confirm('Remplacer les données actuelles par la sauvegarde ?'))return;
+ for(const s of['sessions','prises','poses','photos'])await rq(st(s,'readwrite').clear());
+ for(const s of['sessions','prises','poses'])for(const o of j[s]||[])await rq(st(s,'readwrite').put(o));
+ for(const p of j.photos||[]){p.blob=await (await fetch(p.blob)).blob();await rq(st('photos','readwrite').put(p))}
+ await load();render();toast('Sauvegarde restaurée')}
+async function seed(){if(S.prises.some(p=>p.importe)&&!confirm('Des prises importées existent déjà. Importer à nouveau ?'))return;
+ for(const r of SEED)await put('prises',{session_id:null,pose_id:null,plan_eau:r.plan_eau,date_heure:r.date_heure,espece:r.espece,nombre:1,taille_cm:r.taille_cm,poids_kg:r.poids_kg,garde:null,photo_id:null,technique:null,leurre_type:null,leurre_couleur:null,profondeur_m:null,profondeur_source:null,precision_gps_m:null,lat:r.lat,lon:r.lon,importe:1,remarques:r.remarques});
+ await load();render();toast(SEED.length+' prises importées ✓')}
+/* ---------- événements ---------- */
+document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-edit],label');if(!t)return;const D=t.dataset;
+ if(D.go){if(S.view==='prise')return;go(D.go);return}
+ if(D.sup){S.support=D.sup;render();return}
+ if(D.start){startSession(D.start);return}
+ if(D.new){openNew();return}
+ if(D.edit){const p=S.prises.find(x=>x.id==D.edit);if(!p)return;S.back=S.view==='hist'?'hist':(S.view==='session'?'session':'home');
+   S.draft={...p,src:'Manuel',acc:p.precision_gps_m,technique:p.technique||'Lancer',technique_on:!!p.technique,leurre_type:p.leurre_type||'Shad',leurre_couleur:p.leurre_couleur||'Naturel',garde:p.garde||'Relâché',remarques:p.remarques||''};go('prise');return}
+ if(D.seg){readForm();const[k,v]=D.seg.split('|');S.draft[k]=v;const y=scrollY;render();scrollTo(0,y);return}
+ if(D.esp){readForm();S.draft.espece=D.esp;const y=scrollY;render();scrollTo(0,y);return}
+ if(D.nb){const i=$('#f_nombre');i.value=(parseInt(i.value)||0)+ +D.nb;readForm();return}
+ if(D.pfopen){S.poseForm=+D.pfopen;render();return}
+ if(D.pfcancel){S.poseForm=null;render();return}
+ if(D.pfok){const c=+D.pfok,f=fresh()?fix:await getFixOnce();
+   await put('poses',{session_id:S.active.id,plan_eau:PLAN_EAU,canne:c,appat:$('#pf_appat').value,amorcage:$('#pf_amor').value||null,mise_a_l_eau:nowStr(),relevee:null,resultat:null,lat:f?f.lat:null,lon:f?f.lon:null,acc:f?Math.round(f.acc):null});
+   S.poseForm=null;await load();render();if(!f)toast('Mise à l\'eau sans position GPS');return}
+ if(D.touche){const p=S.poses.find(x=>x.id==D.touche);openNew({pose_id:p.id,technique_on:false,lat:p.lat??undefined,lon:p.lon??undefined,acc:p.acc??null,src:'GPS'});return}
+ if(D.releve){const p=S.poses.find(x=>x.id==D.releve);p.relevee=nowStr();if(!p.resultat)p.resultat='Rien';await put('poses',p);await load();render();return}
+ switch(D.act){
+  case'end':if(!confirm('Terminer la session ?'))return;{const s=S.active;s.fin=nowStr();await put('sessions',s);
+    for(const p of S.poses.filter(x=>x.session_id===s.id&&!x.relevee)){p.relevee=s.fin;p.resultat=p.resultat||'Rien';await put('poses',p)}
+    stopGPS();await load();toast('Session terminée · '+dur(toDate(s.fin)-toDate(s.debut)));go('home')}break;
+  case'mypos':{const f=await getFixOnce();if(f){setPoint(f.lat,f.lon,'GPS',f.acc);if(map)map.setView([f.lat,f.lon],17)}else toast('Position GPS indisponible')}break;
+  case'center':if(map){const c=map.getCenter();setPoint(c.lat,c.lng,'Manuel')}break;
+  case'cancelprise':S.draft=null;go(S.back==='session'&&S.active?'session':(S.back||'home'));break;
+  case'saveprise':savePrise();break;
+  case'delprise':if(confirm('Supprimer cette prise ?')){await del('prises',S.draft.id);S.draft=null;await load();go(S.back||'home')}break;
+  case'export':doExport();break;case'backup':backup();break;case'seed':seed();break}
+});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.dataset.sel){readForm();S.draft[t.dataset.sel]=t.value||S.draft[t.dataset.sel];const y=scrollY;render();scrollTo(0,y)}
+ if(t.id==='f_photo'&&t.files[0]){readForm();S.draft.photoBlob=await resizePhoto(t.files[0]);S.draft.photoName=t.files[0].name;$('#ph').textContent='Photo prête : '+t.files[0].name}
+ if(t.id==='restore'&&t.files[0])restore(t.files[0])});
+/* ---------- démarrage ---------- */
+(async()=>{try{await openDB();S.last=await kvGet('last');await load();
+ if(S.active){S.view='session'}}catch(err){document.getElementById('app').innerHTML='<div class="card">Le stockage local n\'est pas disponible dans ce navigateur.</div>';return}
+ render();tick=setInterval(tickNow,1000);
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+</script>
+</body>
+</html>
