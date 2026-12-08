@@ -71,6 +71,7 @@ textarea.in{padding:10px 12px;min-height:80px}
 <script>
 const LISTES={"appat": ["Bouillette", "Pop-up", "Pellet", "Maïs", "Vers", "Poisson mort", "Tiger Nuts", "Autre"], "arome": ["Naturel", "Vanille", "Carné", "Fruité"], "espece": ["Carpe commune", "Carpe miroir", "Carpe cuir", "Carpe amour", "Brochet", "Sandre", "Perche", "Silure", "Tanche", "Brème", "Gardon", "Rotengle", "Chevaine", "Corégone (palée)", "Truite", "Lotte", "Anguille", "Autre"], "garde": ["Gardé", "Relâché"], "leurre_couleur": ["Naturel", "Blanc", "Chartreuse", "Noir", "Rouge", "Orange", "Motif perche", "Autre"], "leurre_type": ["Shad", "Jerkbait", "Crankbait", "Swimbait", "Jig", "Cuillère", "Spinnerbait", "Popper", "Autre"], "technique": ["Lancer", "Traîne", "Verticale"], "mode": ["Leurre", "Posé"], "support": ["Bateau", "Bord"], "resultat": ["Touche", "Rien"]};
 const SEED=[{"date_heure": "2025-04-16 17:00:00", "espece": "Brochet", "taille_cm": 60.0, "poids_kg": null, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.097178, "lat": 46.951687}, {"date_heure": "2025-06-15 09:38:16", "espece": "Brochet", "taille_cm": 61.0, "poids_kg": 2.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.119155, "lat": 46.948018}, {"date_heure": "2025-06-20 20:58:05", "espece": "Brochet", "taille_cm": 52.0, "poids_kg": 1.5, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.119922, "lat": 46.945804}, {"date_heure": "2025-06-20 21:28:33", "espece": "Brochet", "taille_cm": 57.0, "poids_kg": 2.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.113871, "lat": 46.950486}, {"date_heure": "2025-07-04 20:13:38", "espece": "Brochet", "taille_cm": 102.0, "poids_kg": 7.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.111037, "lat": 46.949559}, {"date_heure": "2025-06-29 08:50:16", "espece": "Brochet", "taille_cm": 47.0, "poids_kg": 1.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.065741, "lat": 46.940759}, {"date_heure": "2026-04-16 15:52:00", "espece": "Brochet", "taille_cm": 61.0, "poids_kg": 2.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.093175, "lat": 46.950179}, {"date_heure": "2026-05-23 11:32:26", "espece": "Brochet", "taille_cm": 55.0, "poids_kg": 1.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.085304, "lat": 46.947244}, {"date_heure": "2026-06-21 19:39:43", "espece": "Brochet", "taille_cm": 47.0, "poids_kg": null, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.112589, "lat": 46.953201}, {"date_heure": "2026-08-12 11:55:39", "espece": "Autre", "taille_cm": 45.0, "poids_kg": 1.5, "plan_eau": null, "remarques": "Tassergal (hors Morat, position en Camargue)", "lon": 4.446416, "lat": 43.454366}, {"date_heure": "2026-09-17 17:19:13", "espece": "Brochet", "taille_cm": 65.0, "poids_kg": 2.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.111992, "lat": 46.953865}, {"date_heure": "2026-09-19 09:47:31", "espece": "Brochet", "taille_cm": 60.0, "poids_kg": 1.5, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.112017, "lat": 46.952596}, {"date_heure": "2026-09-30 18:47:14", "espece": "Brochet", "taille_cm": 55.0, "poids_kg": null, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.11204, "lat": 46.951686}, {"date_heure": "2026-09-30 18:51:57", "espece": "Brochet", "taille_cm": 50.0, "poids_kg": null, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.112219, "lat": 46.951833}, {"date_heure": "2026-09-30 19:27:20", "espece": "Brochet", "taille_cm": 50.0, "poids_kg": null, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.112477, "lat": 46.951714}, {"date_heure": "2026-10-20 16:33:24", "espece": "Brochet", "taille_cm": 47.0, "poids_kg": 1.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.113218, "lat": 46.953599}, {"date_heure": "2026-10-20 16:43:00", "espece": "Brochet", "taille_cm": 45.0, "poids_kg": 1.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.111569, "lat": 46.953615}, {"date_heure": null, "espece": "Brochet", "taille_cm": 51.0, "poids_kg": null, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.106111, "lat": 46.954354}];
+const DEF_SEUILS={Brochet:{u:'cm',v:80},Sandre:{u:'cm',v:70},Perche:{u:'cm',v:40},Carpe:{u:'kg',v:15},Silure:{u:'cm',v:130}};
 const PLAN_EAU='Lac de Morat',CENTRE=[46.9265,7.1127];
 const FAV=['Brochet','Perche','Sandre','Carpe commune','Carpe miroir','Silure'];
 /* ---------- base de données locale (IndexedDB) ---------- */
@@ -98,7 +99,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const num=v=>{v=String(v).replace(',','.').trim();return v===''||isNaN(+v)?null:+v};
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 /* ---------- état ---------- */
-let S={view:'home',sessions:[],prises:[],poses:[],active:null,draft:null,support:'Bateau',back:'home',poseForm:null};
+let S={stat:{tab:'vue',year:'all',mode:'all'},seuils:null,view:'home',sessions:[],prises:[],poses:[],active:null,draft:null,support:'Bateau',back:'home',poseForm:null};
 let fix=null,watchId=null,map=null,tick=null;
 async function load(){S.sessions=await all('sessions');S.prises=await all('prises');S.poses=await all('poses');
  S.active=S.sessions.find(s=>!s.fin)||null;if(S.active)startGPS()}
@@ -122,10 +123,10 @@ function killMap(){if(map){map.remove();map=null}}
 function go(v,extra){Object.assign(S,extra||{});S.view=v;render();window.scrollTo(0,0)}
 function render(){killMap();const a=$('#app');let h='';
  if(S.view==='home')h=vHome();else if(S.view==='session')h=S.active&&S.active.mode==='Posé'?vPose():vLeurre();
- else if(S.view==='prise')h=vPrise();else if(S.view==='pose')h=vPoseForm();else if(S.view==='sess')h=vSess();else if(S.view==='hist')h=vHist();else if(S.view==='reg')h=vReg();
+ else if(S.view==='prise')h=vPrise();else if(S.view==='pose')h=vPoseForm();else if(S.view==='sess')h=vSess();else if(S.view==='hist')h=vHist();else if(S.view==='reg')h=vReg();else if(S.view==='stats')h=vStats();
  a.innerHTML=h+(['prise','pose','sess'].includes(S.view)?'':tabbar());after();gpsBadge()}
 function tabbar(){const t=(v,i,l)=>`<button class="${S.view===v||(v==='home'&&S.view==='session')?'on':''}" data-go="${v}"><i>${i}</i>${l}</button>`;
- return `<div class="tab">${t('home','🎣','Accueil')}${t('hist','📖','Journal')}${t('reg','⚙️','Réglages')}</div>`}
+ return `<div class="tab">${t('home','🎣','Accueil')}${t('stats','📊','Stats')}${t('hist','📖','Journal')}${t('reg','⚙️','Réglages')}</div>`}
 /* ---------- accueil ---------- */
 function vHome(){
  const n=S.prises.length,sorties=S.sessions.filter(s=>s.fin).length;
@@ -136,6 +137,7 @@ function vHome(){
  else{h+=`<div class="card"><h3>Démarrer une session</h3><div class="seg" id="sup"><button class="${S.support==='Bateau'?'on':''}" data-sup="Bateau">⛵ Bateau</button><button class="${S.support==='Bord'?'on':''}" data-sup="Bord">🏞️ Bord</button></div>
   <div class="row" style="margin-top:12px"><button class="btn" data-start="Leurre">🎣 Leurre</button><button class="btn" data-start="Posé">⏱️ Posé</button></div></div>`}
  h+=`<div class="counters"><div><b>${n}</b><span>prises</span></div><div><b>${sorties}</b><span>sorties</span></div><div><b>${new Set(S.prises.map(p=>p.espece)).size}</b><span>espèces</span></div></div>`;
+ h+=`<button class="btn sec" style="margin-bottom:12px" data-go="stats">📊 Voir mes statistiques</button>`;
  h+=`<div class="card"><h3>Dernières prises</h3>${last.length?last.map(itemPrise).join(''):'<div class="empty">Aucune prise pour le moment.</div>'}</div>`;
  if(!S.prises.length&&SEED.length)h+=`<div class="card"><h3>Tes anciennes prises</h3><p class="mut" style="margin:0 0 10px">${SEED.length} prises du gpkg sont prêtes à être importées.</p><button class="btn sec" data-act="seed">Importer mes anciennes prises</button></div>`;
  return h}
@@ -216,6 +218,56 @@ function vHist(){const ps=[...S.prises].sort((a,b)=>(b.date_heure||'').localeCom
  return `<div class="top"><div><h1>Journal</h1><div class="sub">${ps.length} prises · ${ss.length} sessions</div></div></div>
  <div class="card"><h3>Prises</h3>${ps.length?ps.map(itemPrise).join(''):'<div class="empty">Aucune prise.</div>'}</div>
  <div class="card"><h3>Sessions</h3>${ss.length?ss.map(s=>`<div class="item" data-sess="${s.id}"><div class="big">${s.mode==='Leurre'?'🎣':'⏱️'}</div><div class="m"><b>${dmy(s.debut)} · ${s.mode} · ${s.support}</b><small>${hhmm(s.debut)}${s.fin?' → '+hhmm(s.fin)+' ('+dur(toDate(s.fin)-toDate(s.debut))+')':' · en cours'} · ${S.prises.filter(p=>p.session_id===s.id).length} prises</small></div></div>`).join(''):'<div class="empty">Aucune session.</div>'}</div>`}
+
+/* ---------- statistiques ---------- */
+const grp=e=>e&&e.startsWith('Carpe')?'Carpe':e;
+const yOf=d=>d?d.slice(0,4):null;
+const fh=ms=>{const m=Math.round(ms/60000);return m<60?m+' min':Math.floor(m/60)+' h '+pad(m%60)};
+const sdur=s=>toDate(s.fin)-toDate(s.debut);
+function statData(mode,year){const sm=Object.fromEntries(S.sessions.map(s=>[s.id,s]));
+ const ss=S.sessions.filter(s=>s.fin&&(year==='all'||yOf(s.debut)===year)&&(mode==='all'||s.mode===mode));
+ const ps=S.prises.filter(p=>(year==='all'||yOf(p.date_heure)===year)&&(mode==='all'||(p.session_id&&sm[p.session_id]&&sm[p.session_id].mode===mode)));
+ return{ss,ps,sm}}
+function bars(rows,max,unit){return rows.map(([l,v,sub])=>`<div style="display:flex;align-items:center;gap:10px;margin:8px 0"><div style="width:96px;font-size:14px">${esc(l)}</div><div style="flex:1;background:var(--bg);border-radius:8px;height:22px"><div style="width:${max?Math.max(2,v/max*100):0}%;height:100%;background:var(--acc);border-radius:8px"></div></div><div style="width:${unit?64:36}px;text-align:right;font-family:Georgia,serif">${v}${unit||''}</div></div>${sub?`<div class="mut" style="font-size:12px;margin:-4px 0 4px 106px">${sub}</div>`:''}`).join('')}
+function vStats(){const st=S.stat;
+ const years=[...new Set([...S.sessions.map(s=>yOf(s.debut)),...S.prises.map(p=>yOf(p.date_heure))].filter(Boolean))].sort().reverse();
+ const chips=(k,arr,cur)=>`<div class="chips" style="margin:6px 0">${arr.map(([v,l])=>`<button class="chip ${cur===v?'on':''}" data-${k}="${v}" style="min-height:38px;padding:0 14px">${l}</button>`).join('')}</div>`;
+ let h=`<div class="top"><div><h1>Statistiques</h1><div class="sub">${PLAN_EAU}</div></div></div>
+ <div class="seg" style="margin-bottom:10px">${[['vue','Vue'],['ans','Années'],['tro','Trophées']].map(([k,l])=>`<button class="${st.tab===k?'on':''}" data-st="${k}">${l}</button>`).join('')}</div>`;
+ if(st.tab!=='ans')h+=chips('yr',[['all','Toutes'],...years.map(y=>[y,y])],st.year);
+ h+=chips('md',[['all','Tout'],['Leurre','Leurre'],['Posé','Posé']],st.mode);
+ if(!S.prises.length&&!S.sessions.length)return h+'<div class="card"><div class="empty">Pas encore de données. Importe tes anciennes prises dans Réglages ou démarre une session.</div></div>';
+ return h+(st.tab==='vue'?stVue():st.tab==='ans'?stAns():stTro())}
+function stVue(){const{ss,ps}=statData(S.stat.mode,S.stat.year);
+ const tot=ss.reduce((a,s)=>a+sdur(s),0),mx=ss.reduce((a,s)=>!a||sdur(s)>sdur(a)?s:a,null);
+ const sup=k=>{const x=ss.filter(s=>s.support===k);return{n:x.length,ms:x.reduce((a,s)=>a+sdur(s),0)}},b=sup('Bateau'),o=sup('Bord');
+ const cnt={};ps.forEach(p=>{const g=grp(p.espece)||'?';cnt[g]=(cnt[g]||0)+(p.nombre||1)});
+ let rows=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);const top=rows.slice(0,5),oth=rows.slice(5).reduce((a,r)=>a+r[1],0);if(oth)top.push(['Autres',oth]);
+ const nb=rows.reduce((a,r)=>a+r[1],0);
+ return `<div class="counters"><div><b>${ss.length}</b><span>sorties</span></div><div><b>${Math.round(tot/3600000)} h</b><span>sur le lac</span></div></div>
+ <div class="counters"><div><b style="font-size:20px">${ss.length?fh(tot/ss.length):'—'}</b><span>sortie moyenne</span></div><div><b style="font-size:20px">${mx?fh(sdur(mx)):'—'}</b><span>${mx?'la plus longue · '+mx.mode.toLowerCase()+' · '+dmy(mx.debut).slice(3):'la plus longue'}</span></div></div>
+ <div class="card"><h3>Bateau ou bord</h3>${ss.length?bars([['⛵ Bateau',Math.round(b.ms/3600000),b.n+(b.n>1?' sorties':' sortie')],['🏞️ Bord',Math.round(o.ms/3600000),o.n+(o.n>1?' sorties':' sortie')]],Math.max(b.ms,o.ms)/3600000,' h'):'<div class="empty">Aucune sortie terminée.</div>'}</div>
+ <div class="card"><h3>Prises par espèce <span class="mut" style="font-weight:400;font-size:14px">· ${nb}</span></h3>${top.length?bars(top,top[0][1]):'<div class="empty">Aucune prise.</div>'}${S.prises.some(p=>!p.date_heure)&&S.stat.year!=='all'?'<div class="mut" style="font-size:12px">Les prises sans date n\'apparaissent que sous « Toutes ».</div>':''}</div>`}
+function stAns(){const mode=S.stat.mode,{ss,ps}=statData(mode,'all');
+ const ys=[...new Set([...ss.map(s=>yOf(s.debut)),...ps.map(p=>yOf(p.date_heure))].filter(Boolean))].sort();
+ if(!ys.length)return '<div class="card"><div class="empty">Aucune donnée datée.</div></div>';
+ const nowY=String(new Date().getFullYear());
+ const row=y=>{const a=ss.filter(s=>yOf(s.debut)===y),n=ps.filter(p=>yOf(p.date_heure)===y).reduce((q,p)=>q+(p.nombre||1),0);return{y,sorties:a.length,h:Math.round(a.reduce((q,s)=>q+sdur(s),0)/3600000),n}};
+ const R=ys.map(row),mxN=Math.max(...R.map(r=>r.n),1),best=R.reduce((a,r)=>r.n>a.n?r:a,R[0]);
+ return `<div class="card"><h3>Année la plus productive</h3><div style="font-family:Georgia,serif;font-size:34px;color:var(--gold)">${best.y}</div><div class="mut">${best.n} prises${best.sorties?' · '+best.sorties+' sorties · '+best.h+' h':' · importée, sans durée de sortie'}</div></div>
+ <div class="card"><h3>Prises par année</h3><div style="display:flex;align-items:flex-end;gap:6px;height:150px">${R.map(r=>`<div style="flex:1;text-align:center"><div style="font-size:12px;color:var(--mut)">${r.n}</div><div style="height:${Math.max(3,r.n/mxN*110)}px;background:${r.sorties?'var(--acc)':'transparent'};border:2px ${r.sorties?'solid':'dashed'} ${r===best?'var(--gold)':'var(--acc)'};border-radius:6px 6px 0 0"></div><div style="font-size:12px;margin-top:4px">’${r.y.slice(2)}</div></div>`).join('')}</div><div class="mut" style="font-size:12px;margin-top:8px">Barres en pointillés : année importée, sans durée de sortie.</div></div>
+ <div class="card"><h3>Détail</h3><div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:6px 8px;font-size:15px"><b class="mut" style="font-size:12px">Année</b><b class="mut" style="font-size:12px">Sorties</b><b class="mut" style="font-size:12px">Heures</b><b class="mut" style="font-size:12px">Prises</b>${[...R].reverse().map(r=>`<span>${r.y}${r.y===nowY?' <small class="mut">en cours</small>':''}${!r.sorties?' <small class="mut">importé</small>':''}</span><span>${r.sorties||'—'}</span><span>${r.sorties?r.h+' h':'—'}</span><span>${r.n}</span>`).join('')}</div></div>`}
+function stTro(){const{ps}=statData(S.stat.mode,S.stat.year),sz=p=>p.taille_cm!=null?p.taille_cm:-1;
+ const withS=ps.filter(p=>p.taille_cm!=null||p.poids_kg!=null),big=withS.reduce((a,p)=>!a||sz(p)>sz(a)||(sz(p)===sz(a)&&(p.poids_kg||0)>(a.poids_kg||0))?p:a,null);
+ const rec=Object.keys(S.seuils).map(sp=>{const l=ps.filter(p=>grp(p.espece)===sp);return[sp,l.reduce((a,p)=>!a||sz(p)>sz(a)||(sz(p)===sz(a)&&(p.poids_kg||0)>(a.poids_kg||0))?p:a,null)]});
+ const isT=p=>{const t=S.seuils[grp(p.espece)];return t&&(t.u==='cm'?p.taille_cm!=null&&p.taille_cm>=t.v:p.poids_kg!=null&&p.poids_kg>=t.v)};
+ const tr=ps.filter(isT),byY={};tr.forEach(p=>{const y=yOf(p.date_heure)||'sans date';byY[y]=(byY[y]||0)+1});
+ const line=p=>`${p.taille_cm!=null?p.taille_cm+' cm':''}${p.taille_cm!=null&&p.poids_kg!=null?' · ':''}${p.poids_kg!=null?p.poids_kg+' kg':''}`;
+ if(big&&big.photo_id)setTimeout(async()=>{const ph=await get('photos',big.photo_id),e=$('#bigph');if(ph&&e){e.src=URL.createObjectURL(ph.blob);e.style.display='block'}},0);
+ return `<div class="card"><h3>Plus grand poisson</h3>${big?`<img id="bigph" style="display:none;width:100%;border-radius:12px;margin-bottom:10px" alt=""><div style="font-family:Georgia,serif;font-size:26px;color:var(--gold)">${esc(big.espece)} · ${line(big)}</div><div class="mut">${dmy(big.date_heure)}</div>`:'<div class="empty">Aucune taille ou poids enregistré.</div>'}</div>
+ <div class="card"><h3>Record par espèce</h3>${rec.map(([sp,p])=>`<div class="item" ${p?`data-edit="${p.id}"`:'style="cursor:default"'}><div class="big" style="min-width:90px;font-size:17px">${sp}</div><div class="m"><b>${p?line(p):'—'}</b><small>${p?dmy(p.date_heure):''}</small></div></div>`).join('')}</div>
+ <div class="card"><h3>Seuils trophée <span class="mut" style="font-weight:400;font-size:14px">· à toi de choisir</span></h3>${Object.entries(S.seuils).map(([sp,t])=>`<div style="display:flex;align-items:center;gap:10px;margin:8px 0"><div style="flex:1">${sp} ≥</div><input class="in" style="width:96px;text-align:right" inputmode="decimal" data-seuil="${sp}" value="${t.v}"><div style="width:30px" class="mut">${t.u}</div></div>`).join('')}
+ <div class="mut" style="margin-top:8px">${tr.length?'Trophées : '+Object.entries(byY).sort().map(([y,n])=>n+' en '+y).join(' · '):'Aucun trophée avec ces seuils.'}</div></div>`}
 /* ---------- réglages / export ---------- */
 function vReg(){return `<div class="top"><div><h1>Réglages</h1><div class="sub">Données et export</div></div></div>
  <div class="card"><h3>Exporter pour QGIS</h3><p class="mut" style="margin:0 0 12px;font-size:14px">Un fichier zip avec prises.csv, poses.csv, sessions.csv et les photos (dossier DCIM). Positions en WGS84 (EPSG:4326), prêtes pour l'import décrit dans le guide.</p><button class="btn" data-act="export">Exporter (zip)</button></div>
@@ -312,6 +364,9 @@ async function delSess(){const d=S.sd,np=S.prises.filter(p=>p.session_id===d.id)
 /* ---------- événements ---------- */
 document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-edit],[data-sess],[data-editpose],label');if(!t)return;const D=t.dataset;
  if(D.go){if(S.view==='prise')return;go(D.go);return}
+ if(D.st){S.stat.tab=D.st;render();return}
+ if(D.yr){S.stat.year=D.yr;render();return}
+ if(D.md){S.stat.mode=D.md;render();return}
  if(D.sup){S.support=D.sup;render();return}
  if(D.start){startSession(D.start);return}
  if(D.new){openNew();return}
@@ -345,9 +400,10 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.dataset.sel){readForm();const dd=cur();dd[t.dataset.sel]=t.value||dd[t.dataset.sel];const y=scrollY;render();scrollTo(0,y)}
  if(t.id==='f_photo'&&t.files[0]){readForm();S.draft.photoBlob=await resizePhoto(t.files[0]);S.draft.photoName=t.files[0].name;$('#ph').textContent='Photo prête : '+t.files[0].name}
+ if(t.dataset.seuil){const k=t.dataset.seuil,v=num(t.value);if(v!=null){S.seuils[k].v=v;await kvSet('seuils',S.seuils)}render()}
  if(t.id==='restore'&&t.files[0])restore(t.files[0])});
 /* ---------- démarrage ---------- */
-(async()=>{try{await openDB();S.last=await kvGet('last');await load();
+(async()=>{try{await openDB();S.last=await kvGet('last');S.seuils=(await kvGet('seuils'))||DEF_SEUILS;await load();
  if(S.active){S.view='session'}}catch(err){document.getElementById('app').innerHTML='<div class="card">Le stockage local n\'est pas disponible dans ce navigateur.</div>';return}
  render();tick=setInterval(tickNow,1000);
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
