@@ -169,7 +169,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const num=v=>{v=String(v).replace(',','.').trim();return v===''||isNaN(+v)?null:+v};
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 /* ---------- état ---------- */
-let S={reg:null,hf:{esp:'',from:'',to:''},res:5,grid:null,level:429.3,stat:{tab:'vue',year:'all',mode:'all'},seuils:null,view:'home',sessions:[],prises:[],poses:[],active:null,draft:null,support:'Bateau',back:'home',poseForm:null};
+let S={reg:null,hf:{esp:'',from:'',to:''},res:5,grid:null,level:429.3,stat:{tab:'vue',year:'all',mode:'all',esp:'',y0:null,y1:null},seuils:null,view:'home',sessions:[],prises:[],poses:[],active:null,draft:null,support:'Bateau',back:'home',poseForm:null};
 let fix=null,watchId=null,map=null,tick=null;
 async function load(){S.sessions=await all('sessions');S.prises=await all('prises');S.poses=await all('poses');
  S.active=S.sessions.find(s=>!s.fin)||null;if(S.active)startGPS()}
@@ -193,9 +193,9 @@ function killMap(){if(map){map.remove();map=null}}
 function go(v,extra){Object.assign(S,extra||{});S.view=v;render();window.scrollTo(0,0)}
 function render(){killMap();const a=$('#app');let h='';
  if(S.view==='home')h=vHome();else if(S.view==='session')h=S.active&&S.active.mode==='Posé'?vPose():vLeurre();
- else if(S.view==='prise')h=vPrise();else if(S.view==='pose')h=vPoseForm();else if(S.view==='sess')h=vSess();else if(S.view==='hist')h=vHist();else if(S.view==='reg')h=vReg();else if(S.view==='stats')h=vStats();else if(S.view==='rules')h=vRules();
+ else if(S.view==='prise')h=vPrise();else if(S.view==='pose')h=vPoseForm();else if(S.view==='sess')h=vSess();else if(S.view==='hist')h=vHist();else if(S.view==='reg')h=vReg();else if(S.view==='stats')h=vStats();else if(S.view==='rules')h=vRules();else if(S.view==='album')h=vAlbum();
  a.innerHTML=h+(['prise','pose','sess'].includes(S.view)?'':tabbar());after();gpsBadge()}
-function tabbar(){const t=(v,i,l)=>`<button class="${S.view===v||(v==='home'&&(S.view==='session'||S.view==='rules'))?'on':''}" data-go="${v}"><i>${i}</i>${l}</button>`;
+function tabbar(){const t=(v,i,l)=>`<button class="${S.view===v||(v==='hist'&&S.view==='album')||(v==='home'&&(S.view==='session'||S.view==='rules'))?'on':''}" data-go="${v}"><i>${i}</i>${l}</button>`;
  return `<div class="tab">${t('home','🎣','Accueil')}${t('stats','📊','Stats')}${t('hist','📖','Journal')}${t('reg','⚙️','Réglages')}</div>`}
 /* ---------- accueil ---------- */
 function vHome(){
@@ -212,7 +212,7 @@ function vHome(){
  h+=`<div class="card"><h3>Dernières prises</h3>${last.length?last.map(itemPrise).join(''):'<div class="empty">Aucune prise pour le moment.</div>'}</div>`;
  if(!S.prises.length&&SEED.length)h+=`<div class="card"><h3>Tes anciennes prises</h3><p class="mut" style="margin:0 0 10px">${SEED.length} prises du gpkg sont prêtes à être importées.</p><button class="btn sec" data-act="seed">Importer mes anciennes prises</button></div>`;
  return h}
-function itemPrise(p){return `<div class="item" data-edit="${p.id}">${fishImg(p.espece,30)}<div class="m"><b>${esc(p.espece||'?')}${p.nombre>1?' ×'+p.nombre:''}${p.taille_cm!=null?' · '+p.taille_cm+' cm':''}</b><small>${dmy(p.date_heure)} ${hhmm(p.date_heure)}${p.poids_kg!=null?' · '+p.poids_kg+' kg':''}${p.technique?' · '+p.technique:''}</small></div><span class="mut">${p.photo_id?'📷':''}${p.lat==null?'📍?':''}</span></div>`}
+function itemPrise(p){return `<div class="item" data-edit="${p.id}">${fishImg(p.espece,30)}<div class="m"><b>${esc(p.espece||'?')}${p.nombre>1?' ×'+p.nombre:''}${p.taille_cm!=null?' · '+p.taille_cm+' cm':''}</b><small>${dmy(p.date_heure)} ${hhmm(p.date_heure)}${p.poids_kg!=null?' · '+p.poids_kg+' kg':''}${p.technique?' · '+p.technique:''}</small>${p.eau?`<small>📍 ${esc(p.eau)}</small>`:''}</div><span class="mut">${p.photo_id?'📷':''}${p.lat==null?'📍?':''}</span></div>`}
 /* ---------- session leurre ---------- */
 function vLeurre(){const s=S.active;if(!s)return vHome();
  const ps=S.prises.filter(p=>p.session_id===s.id).sort((a,b)=>b.date_heure.localeCompare(a.date_heure));
@@ -246,7 +246,7 @@ const mapBox=()=>`<div class="mapw"><div class="map tall" id="map"></div><div cl
 function vPrise(){const d=S.draft,s=S.active,pose=d.pose_id?S.poses.find(p=>p.id===d.pose_id):null;
  const spPlus=LISTES.espece.filter(e=>!FAV.includes(e));
  const seg=(k,arr)=>segB(d,k,arr),sel=(k,arr)=>selB(d,k,arr);
- return `<div class="top"><div><h1>${d.id?'Modifier la prise':'Nouvelle prise'}</h1><div class="sub">${pose?'Canne '+pose.canne:''}</div></div><span class="gps"></span></div>
+ return `<div class="top"><div><h1>${d.id?'Modifier la prise':'Nouvelle prise'}</h1><div class="sub">${pose?'Canne '+pose.canne:''}${S.imp?'Photo '+(S.imp.i+1)+' / '+S.imp.items.length+(d.lat==null?' · pas de position : déplace la carte puis « Placer ici »':''):''}</div></div><span class="gps"></span></div>
  <div class="card"><h3>Position</h3>${mapBox()}</div>
  ${isLeurre(d)?`<div class="card"><h3>Technique</h3>${seg('technique',LISTES.technique)}<label class="lbl">Leurre</label><div class="row">${sel('leurre_type',LISTES.leurre_type)}${sel('leurre_couleur',LISTES.leurre_couleur)}</div></div>`:''}
  <div class="card"><h3>Poisson</h3><div class="chips">${FAV.map(e=>`<button class="chip ${d.espece===e?'on':''}" data-esp="${e}" style="display:inline-flex;align-items:center;padding-left:8px">${fishImg(e,24)}${e}</button>`).join('')}</div>
@@ -255,9 +255,9 @@ function vPrise(){const d=S.draft,s=S.active,pose=d.pose_id?S.poses.find(p=>p.id
  <div class="row"><div><label class="lbl">Taille (cm)</label><input class="in" data-f="taille_cm" data-t="num" inputmode="decimal" value="${d.taille_cm??''}"></div><div><label class="lbl">Poids (kg)</label><input class="in" data-f="poids_kg" data-t="num" inputmode="decimal" value="${d.poids_kg??''}"></div></div>
  <label class="lbl">Gardé ou relâché</label>${seg('garde',LISTES.garde)}<div id="regwarn">${regWarn(d)}</div></div>
  <div class="card"><h3>Photo</h3><label class="btn sec" style="cursor:pointer">📷 ${d.photoBlob||d.photo_id?'Changer la photo':'Prendre ou choisir une photo'}<input type="file" accept="image/*" id="f_photo" hidden></label><div id="ph" class="mut" style="margin-top:8px;font-size:14px">${d.photoBlob?'Photo prête : '+esc(d.photoName||''):d.photo_id?'Photo enregistrée.':''}</div></div>
- <div class="card"><h3>Détails</h3><label class="lbl">Date et heure</label><input class="in" type="datetime-local" data-f="date_heure" data-t="dt" value="${dtv(d.date_heure)}"><label class="lbl">Profondeur (m)</label><input class="in" data-f="profondeur_m" data-t="num" inputmode="decimal" value="${d.profondeur_m??''}"><div class="sub" style="margin-top:4px">Calculée automatiquement d'après la position ; modifie-la si tu la connais.</div>${meteoTxt(d)?`<label class="lbl">Conditions météo</label><div style="font-size:14px">${meteoTxt(d)}</div>`:''}<label class="lbl">Remarques</label><textarea class="in" data-f="remarques" data-t="txt">${esc(d.remarques)}</textarea></div>
+ <div class="card"><h3>Détails</h3><label class="lbl">Date et heure</label><input class="in" type="datetime-local" data-f="date_heure" data-t="dt" value="${dtv(d.date_heure)}"><label class="lbl">Profondeur (m)</label><input class="in" data-f="profondeur_m" data-t="num" inputmode="decimal" value="${d.profondeur_m??''}"><div class="sub" style="margin-top:4px">Calculée automatiquement d'après la position ; modifie-la si tu la connais.</div>${meteoTxt(d)?`<label class="lbl">Conditions météo</label><div style="font-size:14px">${meteoTxt(d)}</div>`:''}<label class="lbl">Lieu (plan d'eau ou cours d'eau)</label><input class="in" data-f="eau" data-t="txt" placeholder="Rempli automatiquement, modifiable" value="${esc(d.eau||'')}"><label class="lbl">Remarques</label><textarea class="in" data-f="remarques" data-t="txt">${esc(d.remarques)}</textarea></div>
  ${d.id?`<button class="btn warn" data-act="delprise" style="margin-bottom:12px">Supprimer cette prise</button>`:''}
- <div class="bar"><button class="btn sec" data-act="cancelprise" style="flex:1">Annuler</button><button class="btn" data-act="saveprise" style="flex:2">Enregistrer</button></div>`}
+ <div class="bar"><button class="btn sec" data-act="cancelprise" style="flex:1">${S.imp?"Passer":"Annuler"}</button><button class="btn" data-act="saveprise" style="flex:2">Enregistrer</button></div>`}
 /* ---------- fiche canne (mise à l'eau / modification) ---------- */
 const AROME_OK=a=>a==='Bouillette'||a==='Pop-up';
 function vPoseForm(){const d=S.pd;
@@ -283,7 +283,7 @@ function vSess(){const d=S.sd,ps=S.prises.filter(p=>p.session_id===d.id).sort((a
  <button class="btn warn" data-act="delsess" style="margin-bottom:12px">Supprimer la session</button>
  <div class="bar"><button class="btn sec" data-act="cancelsess" style="flex:1">Annuler</button><button class="btn" data-act="savesess" style="flex:2">Enregistrer</button></div>`}
 function posText(){const d=cur();if(d.lat==null)return 'Aucune position : touche la carte ou utilise ta position.';
- return `${d.lat.toFixed(5)}, ${d.lon.toFixed(5)} · ${d.src==='GPS'?'GPS'+(d.acc!=null?' ±'+Math.round(d.acc)+' m':''):'point placé à la main'}`}
+ return `${d.lat.toFixed(5)}, ${d.lon.toFixed(5)} · ${d.src==='GPS'?'GPS'+(d.acc!=null?' ±'+Math.round(d.acc)+' m':''):d.src==='Photo'?'position lue dans la photo':'point placé à la main'}`}
 /* ---------- journal ---------- */
 function vHist(){const f=S.hf;
  const okD=d=>(!f.from||(d&&d.slice(0,10)>=f.from))&&(!f.to||(d&&d.slice(0,10)<=f.to));
@@ -291,6 +291,7 @@ function vHist(){const f=S.hf;
  const ss=S.sessions.filter(s=>okD(s.debut)).sort((a,b)=>b.debut.localeCompare(a.debut));
  const spl=[...new Set(all.map(p=>p.espece).filter(Boolean))].sort(),act=f.esp||f.from||f.to;
  return `<div class="top"><div><h1>Journal</h1><div class="sub">${ps.length}${act?' / '+all.length:''} prises · ${ss.length} sessions</div></div></div>
+ <div class="card"><h3>Anciennes prises</h3><p class="mut" style="margin:0 0 10px;font-size:14px">Choisis une ou plusieurs photos : la date et la position sont lues dans la photo. Sans position, tu la places sur la carte.</p><label class="btn" style="cursor:pointer">📷 Ajouter depuis des photos<input type="file" accept="image/*" multiple id="f_imp" hidden></label><button class="btn sec" style="margin-top:8px" data-go="album">🖼️ Voir l'album</button></div>
  <div class="card"><h3>Filtrer</h3><label class="lbl" style="margin-top:0">Espèce</label><select class="in" data-hf="esp"><option value="">Toutes les espèces</option>${spl.map(e=>`<option ${f.esp===e?'selected':''}>${e}</option>`).join('')}</select>
  <div class="row"><div><label class="lbl">Du</label><input class="in" type="date" data-hf="from" value="${f.from}"></div><div><label class="lbl">Au</label><input class="in" type="date" data-hf="to" value="${f.to}"></div></div>
  <div class="chips" style="margin-top:10px">${[['Cette année',()=>{const y=new Date().getFullYear();return[y+'-01-01',y+'-12-31']}],['Ce mois',()=>{const d=new Date(),m=pad(d.getMonth()+1);return[d.getFullYear()+'-'+m+'-01',d.getFullYear()+'-'+m+'-31']}],['30 jours',()=>{const d=new Date(Date.now()-30*86400000);return[nowStr(d).slice(0,10),'']}]].map(([l],i)=>`<button class="chip" style="min-height:38px" data-hq="${i}">${l}</button>`).join('')}${act?'<button class="chip" style="min-height:38px;border-color:var(--red);color:var(--red)" data-hq="x">✕ Effacer</button>':''}</div></div>
@@ -352,6 +353,27 @@ async function meteoFor(lat,lon,dateStr){const day=dateStr.slice(0,10),t=toDate(
  const sumP=H.precipitation.slice(Math.max(0,i-23),i+1).reduce((a,b)=>a+(b||0),0);
  return{meteo_pression_hpa:p[i]!=null?Math.round(p[i]*10)/10:null,meteo_tendance_3h:i>=3&&p[i]!=null&&p[i-3]!=null?Math.round((p[i]-p[i-3])*10)/10:null,meteo_temp_c:g(H.temperature_2m),meteo_vent_kmh:g(H.wind_speed_10m),meteo_vent_dir:g(H.wind_direction_10m),meteo_pluie_mm:g(H.precipitation),meteo_pluie_24h:Math.round(sumP*10)/10,meteo_nuages_pct:g(H.cloud_cover)}}
 let meteoBusy=false;
+
+/* ---------- lieu de capture (cours d'eau / plan d'eau le plus proche) ---------- */
+let eauBusy=false;
+async function eauFor(lat,lon){const key=lat.toFixed(3)+','+lon.toFixed(3),cache=(await kvGet('eaucache'))||{};if(cache[key])return cache[key];
+ const pick=t=>t&&(t['name:fr']||t.name),ctl=()=>{const c=new AbortController();setTimeout(()=>c.abort(),12000);return c.signal};let nom=null;
+ try{const q=`[out:json][timeout:10];is_in(${lat},${lon})->.a;(area.a[natural~"water|bay"][name];way(around:150,${lat},${lon})[waterway][name];);out tags 15;`;
+  const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ctl()});
+  if(r.ok){const els=(await r.json()).elements||[];const w=els.find(e=>e.tags&&e.tags.waterway),a=els.filter(e=>e.tags&&e.tags.natural);
+   nom=pick((w||{}).tags)||pick((a.find(e=>/^(lac|lake|see|lago)/i.test(pick(e.tags)||''))||a[0]||{}).tags)||null}}catch(e){}
+ if(!nom){try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=fr&lat=${lat}&lon=${lon}`,{signal:ctl()});
+  if(r.ok){const j=await r.json();if(j&&(j.category==='natural'||j.category==='waterway'||j.category==='water'||/mer|océan|lac|golfe|baie/i.test(j.name||'')))nom=j.name||null}}catch(e){}}
+ if(nom){cache[key]=nom;await kvSet('eaucache',cache)}return nom}
+async function eauBackfill(manual){if(eauBusy)return;eauBusy=true;let ok=0,ko=0;
+ try{for(const p of S.prises){if(p.eau)continue;
+   if(p.importe&&p.plan_eau){p.eau=p.plan_eau;await put('prises',p);ok++;continue}
+   if(p.lat==null)continue;
+   try{const n=await eauFor(p.lat,p.lon);if(n){p.eau=n;await put('prises',p);ok++}else ko++}catch(e){ko++}
+   if(!navigator.onLine)break}}
+ finally{eauBusy=false}
+ if(ok)await load();if(manual||ok){if(['reg','stats','home','hist'].includes(S.view))render()}
+ if(manual)toast(ok?ok+' lieu'+(ok>1?'x':'')+' trouvé'+(ok>1?'s':'')+' ✓':(ko?'Lieu introuvable : réseau ou position':'Rien à compléter'))}
 async function meteoBackfill(manual){if(meteoBusy)return;meteoBusy=true;let ok=0,ko=0;
  try{for(const p of S.prises){if(!p.date_heure||p.meteo_pression_hpa!=null||p.meteo_ko)continue;
    if(toDate(p.date_heure)>new Date())continue;
@@ -361,6 +383,36 @@ async function meteoBackfill(manual){if(meteoBusy)return;meteoBusy=true;let ok=0
  if(manual)toast(ok?ok+' prise'+(ok>1?'s':'')+' avec météo ✓':(ko?'Météo indisponible, réessaie avec du réseau':'Rien à compléter'))}
 const meteoTxt=p=>p.meteo_pression_hpa==null?'':`${p.meteo_pression_hpa} hPa${p.meteo_tendance_3h!=null?' ('+(p.meteo_tendance_3h>0?'↗ +':p.meteo_tendance_3h<0?'↘ ':'→ ')+p.meteo_tendance_3h+' en 3 h)':''} · ${p.meteo_temp_c} °C · vent ${Math.round(p.meteo_vent_kmh)} km/h ${dirTxt(p.meteo_vent_dir)} · pluie ${p.meteo_pluie_mm} mm (24 h : ${p.meteo_pluie_24h} mm) · nuages ${p.meteo_nuages_pct} %`;
 
+
+/* ---------- anciennes prises depuis des photos + album ---------- */
+async function exifRead(file){const out={date:null,lat:null,lon:null};
+ try{const dv=new DataView(await file.slice(0,262144).arrayBuffer());if(dv.getUint16(0)!==0xFFD8)return out;
+  let o=2;while(o<dv.byteLength-4){const mk=dv.getUint16(o),len=dv.getUint16(o+2);
+   if(mk===0xFFE1&&dv.getUint32(o+4)===0x45786966){const t=o+10,le=dv.getUint16(t)===0x4949,u16=p=>dv.getUint16(t+p,le),u32=p=>dv.getUint32(t+p,le);
+    const str=(p,n)=>{let r='';for(let i=0;i<n;i++){const c=dv.getUint8(t+p+i);if(!c)break;r+=String.fromCharCode(c)}return r};
+    const rat=p=>u32(p)/(u32(p+4)||1),ifd=(off,cb)=>{const n=u16(off);for(let i=0;i<n;i++){const e=off+2+i*12,tag=u16(e),typ=u16(e+2),cnt=u32(e+4),sz={1:1,2:1,3:2,4:4,5:8}[typ]||1,vp=cnt*sz>4?u32(e+8):e+8;cb(tag,typ,cnt,vp,e+8)}};
+    const i0=u32(4);let exifP=null,gpsP=null,dt=null;
+    ifd(i0,(tg,ty,c,vp,ep)=>{if(tg===0x8769)exifP=u32(ep);if(tg===0x8825)gpsP=u32(ep);if(tg===0x0132&&!dt)dt=str(vp,c)});
+    if(exifP)ifd(exifP,(tg,ty,c,vp)=>{if((tg===0x9003||tg===0x9004)&&c>=19)dt=str(vp,c)});
+    if(dt&&/^\d{4}:\d\d:\d\d \d\d:\d\d/.test(dt))out.date=dt.slice(0,10).replace(/:/g,'-')+' '+dt.slice(11,19);
+    if(gpsP){let la=null,lo=null,lr='N',or='E';ifd(gpsP,(tg,ty,c,vp)=>{if(tg===1)lr=str(vp,2)[0];if(tg===3)or=str(vp,2)[0];
+      if((tg===2||tg===4)&&c===3){const v=rat(vp)+rat(vp+8)/60+rat(vp+16)/3600;if(tg===2)la=v;else lo=v}});
+     if(la!=null&&lo!=null&&(la||lo)){out.lat=lr==='S'?-la:la;out.lon=or==='W'?-lo:lo}}
+    return out}
+   o+=2+len}}catch(e){}
+ return out}
+async function impStart(files){if(S.active&&!confirm('Une session est en cours. Les prises ajoutées ne lui seront pas rattachées. Continuer ?'))return;
+ const items=[];for(const f of files){const x=await exifRead(f);const dt=x.date||nowStr(new Date(f.lastModified||Date.now()));items.push({file:f,date:dt,lat:x.lat,lon:x.lon,fromExif:!!x.date})}
+ items.sort((a,b)=>a.date.localeCompare(b.date));S.imp={items,i:0,n:0};await impOpen()}
+async function impOpen(){const it=S.imp.items[S.imp.i],blob=await resizePhoto(it.file);
+ S.back=S.imp.from||'hist';S.draft=newDraft({date_heure:it.date,lat:it.lat,lon:it.lon,src:it.lat!=null?'Photo':'Manuel',photoBlob:blob,photoName:it.file.name,hist:true,session_id:null,garde:'Relâché'});
+ if(it.lat!=null)autoDepth(S.draft);go('prise');
+ if(it.lat==null)toast('Pas de position dans cette photo : place-la sur la carte');}
+async function impNext(){const m=S.imp;if(!m)return false;if(m.i<m.items.length-1){m.i++;await impOpen();return true}const n=m.n;S.imp=null;S.draft=null;go(m.from||'hist');toast(n+' prise'+(n>1?'s':'')+' ajoutée'+(n>1?'s':'')+' ✓');return true}
+function vAlbum(){const ps=S.prises.filter(p=>p.photo_id).sort((a,b)=>(b.date_heure||'').localeCompare(a.date_heure||''));
+ return `<div class="top"><div><h1>Album</h1><div class="sub">${ps.length} photo${ps.length>1?'s':''}</div></div><button class="chip" data-go="hist" style="min-height:40px">← Journal</button></div>
+ ${ps.length?`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${ps.map(p=>`<div data-edit="${p.id}" style="position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--card)"><img data-ph="${p.photo_id}" style="width:100%;height:100%;object-fit:cover"><div style="position:absolute;left:0;right:0;bottom:0;padding:14px 6px 4px;background:linear-gradient(transparent,rgba(0,0,0,.75));font-size:11px;color:#fff">${esc(p.espece||'')}${p.taille_cm!=null?' · '+p.taille_cm+' cm':''}<br>${dmy(p.date_heure)}</div></div>`).join('')}</div>`:'<div class="card"><div class="empty">Aucune photo pour le moment.</div></div>'}`}
+async function fillAlbum(){for(const im of document.querySelectorAll('img[data-ph]')){const r=await get('photos',+im.dataset.ph);if(r&&r.blob)im.src=URL.createObjectURL(r.blob)}}
 /* ---------- réglementation (Lac de Morat) ---------- */
 const REG0={annee:'2025–2027',source:'Règlement d’exécution du concordat sur la pêche dans le lac de Morat 2025-2027 (RSF 923.61). Résumé : toujours contrôler avec le texte officiel en vigueur.',
  heures:{ete:[4,22],hiver:[6,19]},
@@ -427,11 +479,36 @@ function vStats(){const st=S.stat;
  const years=[...new Set([...S.sessions.map(s=>yOf(s.debut)),...S.prises.map(p=>yOf(p.date_heure))].filter(Boolean))].sort().reverse();
  const chips=(k,arr,cur)=>`<div class="chips" style="margin:6px 0">${arr.map(([v,l])=>`<button class="chip ${cur===v?'on':''}" data-${k}="${v}" style="min-height:38px;padding:0 14px">${l}</button>`).join('')}</div>`;
  let h=`<div class="top"><div><h1>Statistiques</h1><div class="sub">${PLAN_EAU}</div></div></div>
- <div class="seg" style="margin-bottom:10px">${[['vue','Vue'],['ans','Années'],['tro','Trophées'],['cond','Conditions']].map(([k,l])=>`<button class="${st.tab===k?'on':''}" data-st="${k}">${l}</button>`).join('')}</div>`;
- if(st.tab!=='ans')h+=chips('yr',[['all','Toutes'],...years.map(y=>[y,y])],st.year);
+ <div class="seg" style="margin-bottom:10px">${[['vue','Vue'],['ans','Années'],['tro','Trophées'],['cond','Conditions'],['carte','Carte']].map(([k,l])=>`<button class="${st.tab===k?'on':''}" data-st="${k}">${l}</button>`).join('')}</div>`;
+ if(st.tab!=='ans'&&st.tab!=='carte')h+=chips('yr',[['all','Toutes'],...years.map(y=>[y,y])],st.year);
  h+=chips('md',[['all','Tout'],['Leurre','Leurre'],['Posé','Posé']],st.mode);
  if(!S.prises.length&&!S.sessions.length)return h+'<div class="card"><div class="empty">Pas encore de données. Importe tes anciennes prises dans Réglages ou démarre une session.</div></div>';
- return h+(st.tab==='vue'?stVue():st.tab==='ans'?stAns():st.tab==='cond'?stCond():stTro())}
+ return h+(st.tab==='vue'?stVue():st.tab==='ans'?stAns():st.tab==='cond'?stCond():st.tab==='carte'?stCarte():stTro())}
+
+/* ---------- carte de chaleur ---------- */
+const HEATPAL=(()=>{const c=document.createElement('canvas');c.width=1;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);
+ [[0,'rgba(0,0,0,0)'],[.15,'rgba(40,90,255,.55)'],[.4,'rgb(40,220,160)'],[.65,'rgb(255,235,60)'],[1,'rgb(255,50,30)']].forEach(([o,col])=>g.addColorStop(o,col));x.fillStyle=g;x.fillRect(0,0,1,256);return x.getImageData(0,0,1,256).data})();
+const HeatL=L.Layer?L.Layer.extend({initialize(p){this.pts=p},
+ onAdd(m){this._m=m;const c=this._c=L.DomUtil.create('canvas','leaflet-zoom-hide');c.style.position='absolute';c.style.pointerEvents='none';c.style.zIndex=400;m.getPanes().overlayPane.appendChild(c);m.on('moveend zoomend resize',this._draw,this);this._draw()},
+ onRemove(m){m.off('moveend zoomend resize',this._draw,this);this._c.remove()},
+ _draw(){const m=this._m,c=this._c,z=m.getZoom(),sz=m.getSize();c.width=sz.x;c.height=sz.y;L.DomUtil.setPosition(c,m.containerPointToLayerPoint([0,0]));
+  const x=c.getContext('2d'),r=Math.max(16,Math.min(70,Math.pow(2,z-15)*26));
+  this.pts.forEach(([la,lo,w])=>{const p=m.latLngToContainerPoint([la,lo]);if(p.x<-r||p.y<-r||p.x>sz.x+r||p.y>sz.y+r)return;
+   const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,`rgba(0,0,0,${Math.min(.9,.28*w)})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(p.x-r,p.y-r,2*r,2*r)});
+  const im=x.getImageData(0,0,sz.x,sz.y),d=im.data;for(let i=0;i<d.length;i+=4){const a=d[i+3];if(a){const k=a*4;d[i]=HEATPAL[k];d[i+1]=HEATPAL[k+1];d[i+2]=HEATPAL[k+2];d[i+3]=Math.min(235,HEATPAL[k+3]+30)}}
+  x.putImageData(im,0,0)}}):null;
+function heatPts(){const st=S.stat,{ps}=statData(st.mode,'all'),ys=prYears(),y0=st.y0??ys[0],y1=st.y1??ys[ys.length-1];
+ return ps.filter(p=>p.lat!=null&&(!st.esp||grp(p.espece)===st.esp)&&+yOf(p.date_heure)>=y0&&+yOf(p.date_heure)<=y1).map(p=>[p.lat,p.lon,p.nombre||1])}
+function prYears(){const a=[...new Set(S.prises.filter(p=>p.date_heure).map(p=>+yOf(p.date_heure)).filter(Boolean))].sort();return a.length?a:[new Date().getFullYear()]}
+function stCarte(){const st=S.stat,ys=prYears(),ymin=ys[0],ymax=ys[ys.length-1],y0=Math.max(ymin,st.y0??ymin),y1=Math.min(ymax,st.y1??ymax);
+ const esps=[...new Set(S.prises.map(p=>grp(p.espece)).filter(Boolean))].sort(),pts=heatPts(),n=pts.reduce((a,p)=>a+p[2],0);
+ return `<div class="card"><h3>Carte de chaleur</h3>
+ <label class="lbl" style="margin-top:0">Espèce</label><select class="in" data-cs="esp"><option value="">Toutes les espèces</option>${esps.map(e=>`<option ${st.esp===e?'selected':''}>${esc(e)}</option>`).join('')}</select>
+ <label class="lbl">Années : <b id="ylab" style="color:var(--gold)">${y0===y1?y0:y0+' → '+y1}</b></label>
+ ${ymin===ymax?`<div class="mut" style="font-size:14px">Une seule année de données (${ymin}).</div>`:`<div style="display:flex;align-items:center;gap:8px"><span class="mut">${ymin}</span><div style="flex:1;display:grid;gap:4px"><input type="range" min="${ymin}" max="${ymax}" step="1" value="${y0}" data-cs="y0"><input type="range" min="${ymin}" max="${ymax}" step="1" value="${y1}" data-cs="y1"></div><span class="mut">${ymax}</span></div>`}
+ <div id="map" class="map" style="height:340px;margin-top:12px"></div>
+ <div style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px" class="mut"><span>moins</span><div style="flex:1;height:10px;border-radius:6px;background:linear-gradient(90deg,rgba(40,90,255,.6),rgb(40,220,160),rgb(255,235,60),rgb(255,50,30))"></div><span>plus de prises</span></div>
+ <div class="mut" style="margin-top:8px;font-size:14px">${n} poisson${n>1?'s':''} sur la carte${S.prises.some(p=>p.lat==null)?' · les prises sans position ne sont pas affichées':''}.</div></div>`}
 function stVue(){const{ss,ps}=statData(S.stat.mode,S.stat.year);
  const tot=ss.reduce((a,s)=>a+sdur(s),0),mx=ss.reduce((a,s)=>!a||sdur(s)>sdur(a)?s:a,null);
  const sup=k=>{const x=ss.filter(s=>s.support===k);return{n:x.length,ms:x.reduce((a,s)=>a+sdur(s),0)}},b=sup('Bateau'),o=sup('Bord');
@@ -441,6 +518,7 @@ function stVue(){const{ss,ps}=statData(S.stat.mode,S.stat.year);
  return `<div class="counters"><div><b>${ss.length}</b><span>sorties</span></div><div><b>${Math.round(tot/3600000)} h</b><span>sur le lac</span></div></div>
  <div class="counters"><div><b style="font-size:20px">${ss.length?fh(tot/ss.length):'—'}</b><span>sortie moyenne</span></div><div><b style="font-size:20px">${mx?fh(sdur(mx)):'—'}</b><span>${mx?'la plus longue · '+mx.mode.toLowerCase()+' · '+dmy(mx.debut).slice(3):'la plus longue'}</span></div></div>
  <div class="card"><h3>Bateau ou bord</h3>${ss.length?bars([['⛵ Bateau',Math.round(b.ms/3600000),b.n+(b.n>1?' sorties':' sortie')],['🏞️ Bord',Math.round(o.ms/3600000),o.n+(o.n>1?' sorties':' sortie')]],Math.max(b.ms,o.ms)/3600000,' h'):'<div class="empty">Aucune sortie terminée.</div>'}</div>
+ ${(()=>{const c={};ps.forEach(p=>{if(p.eau)c[p.eau]=(c[p.eau]||0)+(p.nombre||1)});const r=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,6);return r.length>1?`<div class="card"><h3>Prises par lieu</h3>${bars(r,r[0][1])}</div>`:''})()}
  <div class="card"><h3>Prises par espèce <span class="mut" style="font-weight:400;font-size:14px">· ${nb}</span></h3>${top.length?bars(top,top[0][1]):'<div class="empty">Aucune prise.</div>'}${S.prises.some(p=>!p.date_heure)&&S.stat.year!=='all'?'<div class="mut" style="font-size:12px">Les prises sans date n\'apparaissent que sous « Toutes ».</div>':''}</div>`}
 function stAns(){const mode=S.stat.mode,{ss,ps}=statData(mode,'all');
  const ys=[...new Set([...ss.map(s=>yOf(s.debut)),...ps.map(p=>yOf(p.date_heure))].filter(Boolean))].sort();
@@ -488,11 +566,16 @@ function vReg(){return `<div class="top"><div><h1>Réglages</h1><div class="sub"
  <label class="lbl">Résolution de la grille (au prochain import)</label><div class="seg">${[1,2,5].map(r=>`<button class="${S.res===r?'on':''}" data-res="${r}">${r} m</button>`).join('')}</div><div class="sub" style="margin-top:4px">1 m = plus fin mais plus lourd (jusqu'à plusieurs dizaines de Mo) et import plus long.</div>
  <label class="lbl">Niveau moyen du lac (m)</label><input class="in" inputmode="decimal" id="niveau" value="${S.level}"><div class="sub" style="margin-top:4px">Profondeur = niveau du lac − altitude du fond. Le Lac de Morat est autour de 429,3 m.</div>
  <button class="btn sec" style="margin-top:10px" data-act="depthfill">Calculer la profondeur des prises existantes</button></div>
+ <div class="card"><h3>Lieu des prises</h3><p class="mut" style="margin:0 0 10px;font-size:14px">${S.prises.filter(p=>p.eau).length} prises sur ${S.prises.length} ont un lieu (plan d'eau ou cours d'eau le plus proche, trouvé via OpenStreetMap quand tu as du réseau).</p><button class="btn sec small" data-act="eaufill">Compléter les lieux manquants</button></div>
  <div class="card"><h3>Météo des prises</h3><p class="mut" style="margin:0 0 10px;font-size:14px" id="metstat">${S.prises.filter(p=>p.meteo_pression_hpa!=null).length} prises sur ${S.prises.filter(p=>p.date_heure).length} ont leur météo (Open-Meteo, pression, vent, pluie, température, nuages). Elle se complète toute seule quand l'app a du réseau.</p><button class="btn sec" data-act="meteofill">Compléter la météo maintenant</button></div>
  <div class="card"><h3>Réglementation (avancé)</h3><p class="mut" style="margin:0 0 10px;font-size:14px">Le texte ci-dessous contient les périodes, tailles et quotas affichés sur l'accueil. Corrige-le d'après les PDF officiels.</p><textarea class="in" id="regjson" style="min-height:160px;font-size:12px;font-family:monospace">${esc(JSON.stringify(regGet(),null,1))}</textarea><div class="row" style="margin-top:10px"><button class="btn sec small" data-act="regsave">Enregistrer</button><button class="btn sec small" data-act="regreset">Valeurs d'origine</button></div></div>
  <div class="card"><h3>Stockage</h3><p class="mut" style="margin:0;font-size:14px" id="storage">…</p></div>`}
 /* ---------- après rendu : cartes, minuteurs ---------- */
 function after(){
+ if(S.view==='album')fillAlbum();
+ if(S.view==='prise'&&S.draft&&S.draft.photoBlob){const e=$('#ph');if(e)e.innerHTML=`<img src="${URL.createObjectURL(S.draft.photoBlob)}" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px">`}
+ if(S.view==='prise'&&S.draft&&!S.draft.photoBlob&&S.draft.photo_id){get('photos',S.draft.photo_id).then(r=>{const e=$('#ph');if(r&&r.blob&&e&&S.view==='prise')e.innerHTML=`<img src="${URL.createObjectURL(r.blob)}" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px">`})}
+ if(S.view==='stats'&&S.stat.tab==='carte'){map=mkMap('map',{zoom:13});if(map&&HeatL){const pts=heatPts();map.addLayer(new HeatL(pts));if(pts.length){const b=L.latLngBounds(pts.map(p=>[p[0],p[1]]));map.fitBounds(b,{padding:[40,40],maxZoom:16})}else map.setView(CENTRE,12)}}
  if(S.view==='session'&&S.active){map=mkMap('map',{center:lastPoint()||CENTRE,zoom:15});if(map){
    S.prises.filter(p=>p.session_id===S.active.id&&p.lat!=null).forEach(p=>dot(map,[p.lat,p.lon],'#e3b341',6));
    S.poses.filter(p=>p.session_id===S.active.id&&!p.relevee&&p.lat!=null).forEach(p=>dot(map,[p.lat,p.lon],'#7bd88f',9).bindTooltip('C'+p.canne,{permanent:true,direction:'top',offset:[0,-6]}));
@@ -525,8 +608,8 @@ async function savePrise(){readForm();const d=S.draft;
  if(d.lat==null&&!confirm('Aucune position. Enregistrer quand même ?'))return;
  let photo_id=d.photo_id||null;
  if(d.photoBlob){const ph=await put('photos',{blob:d.photoBlob,date:d.date_heure,name:'DCIM/'+d.date_heure.replace(/[- :]/g,'').slice(0,15)+'.jpg'});photo_id=ph.id}
- const o={id:d.id,session_id:d.session_id??(S.active?S.active.id:null),pose_id:d.pose_id||null,plan_eau:PLAN_EAU,date_heure:d.date_heure,espece:d.espece,nombre:d.nombre||1,taille_cm:d.taille_cm,poids_kg:d.poids_kg,garde:d.garde,photo_id,
-  technique:null,leurre_type:null,leurre_couleur:null,profondeur_m:d.profondeur_m,profondeur_source:d.profondeur_m==null?null:(d.profondeur_m===d.prof_auto?'Bathymétrie':'Manuel'),precision_gps_m:d.acc!=null?Math.round(d.acc*10)/10:null,lat:d.lat,lon:d.lon,importe:d.importe||0,remarques:d.remarques||null,appat:d.appat||null,arome:d.arome||null,amorcage:d.amorcage||null};
+ const o={id:d.id,session_id:(d.hist||d.id!=null)?(d.session_id??null):(d.session_id??(S.active?S.active.id:null)),pose_id:d.pose_id||null,plan_eau:PLAN_EAU,date_heure:d.date_heure,espece:d.espece,nombre:d.nombre||1,taille_cm:d.taille_cm,poids_kg:d.poids_kg,garde:d.garde,photo_id,
+  technique:null,leurre_type:null,leurre_couleur:null,profondeur_m:d.profondeur_m,profondeur_source:d.profondeur_m==null?null:(d.profondeur_m===d.prof_auto?'Bathymétrie':'Manuel'),precision_gps_m:d.acc!=null?Math.round(d.acc*10)/10:null,lat:d.lat,lon:d.lon,importe:d.importe||0,remarques:d.remarques||null,appat:d.appat||null,arome:d.arome||null,amorcage:d.amorcage||null,eau:(d.eau||'').trim()||null};
  if(isLeurre(d)){o.technique=d.technique;o.leurre_type=d.leurre_type;o.leurre_couleur=d.leurre_couleur;S.last={technique:d.technique,leurre_type:d.leurre_type,leurre_couleur:d.leurre_couleur};await kvSet('last',S.last)}
 
  if(o.id==null)delete o.id;
@@ -535,14 +618,14 @@ async function savePrise(){readForm();const d=S.draft;
  if(d.id&&d._dt0!==d.date_heure)o.meteo_ko=false;
  if(d.pose_id){const p=S.poses.find(x=>x.id===d.pose_id);if(p){p.resultat='Touche';await put('poses',p);o.appat=p.appat;o.arome=p.arome||null;o.amorcage=p.amorcage||null}}
  await put('prises',o);await load();S.draft=null;toast('Prise enregistrée ✓');
- backTo();meteoBackfill()}
+ meteoBackfill();eauBackfill();if(S.imp){S.imp.n++;await impNext();return}backTo()}
 function csv(rows,cols){const q=v=>{if(v==null)return'';v=String(v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  return '﻿'+cols.join(',')+'\n'+rows.map(r=>cols.map(c=>q(r[c])).join(',')).join('\n')+'\n'}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 async function doExport(){if(!window.JSZip){toast('Export indisponible (JSZip non chargé)');return}
  const z=new JSZip(),photos=await all('photos'),pm=Object.fromEntries(photos.map(p=>[p.id,p]));
- const pr=S.prises.map(p=>({fid:p.id,date_heure:p.date_heure,espece:p.espece,nombre:p.nombre,taille_cm:p.taille_cm,poids_kg:p.poids_kg,garde:p.garde,longitude:p.lon,latitude:p.lat,session_id:p.session_id,pose_id:p.pose_id,plan_eau:p.plan_eau,technique:p.technique,leurre_type:p.leurre_type,leurre_couleur:p.leurre_couleur,appat:p.appat,arome:p.arome,amorcage:p.amorcage,profondeur_m:p.profondeur_m,profondeur_source:p.profondeur_source,precision_gps_m:p.precision_gps_m,importe:p.importe,meteo_pression_hpa:p.meteo_pression_hpa,meteo_tendance_3h:p.meteo_tendance_3h,meteo_temp_c:p.meteo_temp_c,meteo_vent_kmh:p.meteo_vent_kmh,meteo_vent_dir:p.meteo_vent_dir,meteo_pluie_mm:p.meteo_pluie_mm,meteo_pluie_24h:p.meteo_pluie_24h,meteo_nuages_pct:p.meteo_nuages_pct,photo:p.photo_id&&pm[p.photo_id]?pm[p.photo_id].name:'',remarques:p.remarques}));
- z.file('prises.csv',csv(pr,Object.keys(pr[0]||{fid:1,date_heure:1,espece:1,nombre:1,taille_cm:1,poids_kg:1,garde:1,longitude:1,latitude:1,session_id:1,pose_id:1,plan_eau:1,technique:1,leurre_type:1,leurre_couleur:1,appat:1,arome:1,amorcage:1,profondeur_m:1,profondeur_source:1,precision_gps_m:1,importe:1,meteo_pression_hpa:1,meteo_tendance_3h:1,meteo_temp_c:1,meteo_vent_kmh:1,meteo_vent_dir:1,meteo_pluie_mm:1,meteo_pluie_24h:1,meteo_nuages_pct:1,photo:1,remarques:1})));
+ const pr=S.prises.map(p=>({fid:p.id,date_heure:p.date_heure,espece:p.espece,nombre:p.nombre,taille_cm:p.taille_cm,poids_kg:p.poids_kg,garde:p.garde,longitude:p.lon,latitude:p.lat,session_id:p.session_id,pose_id:p.pose_id,plan_eau:p.plan_eau,eau:p.eau,technique:p.technique,leurre_type:p.leurre_type,leurre_couleur:p.leurre_couleur,appat:p.appat,arome:p.arome,amorcage:p.amorcage,profondeur_m:p.profondeur_m,profondeur_source:p.profondeur_source,precision_gps_m:p.precision_gps_m,importe:p.importe,meteo_pression_hpa:p.meteo_pression_hpa,meteo_tendance_3h:p.meteo_tendance_3h,meteo_temp_c:p.meteo_temp_c,meteo_vent_kmh:p.meteo_vent_kmh,meteo_vent_dir:p.meteo_vent_dir,meteo_pluie_mm:p.meteo_pluie_mm,meteo_pluie_24h:p.meteo_pluie_24h,meteo_nuages_pct:p.meteo_nuages_pct,photo:p.photo_id&&pm[p.photo_id]?pm[p.photo_id].name:'',remarques:p.remarques}));
+ z.file('prises.csv',csv(pr,Object.keys(pr[0]||{fid:1,date_heure:1,espece:1,nombre:1,taille_cm:1,poids_kg:1,garde:1,longitude:1,latitude:1,session_id:1,pose_id:1,plan_eau:1,eau:1,technique:1,leurre_type:1,leurre_couleur:1,appat:1,arome:1,amorcage:1,profondeur_m:1,profondeur_source:1,precision_gps_m:1,importe:1,meteo_pression_hpa:1,meteo_tendance_3h:1,meteo_temp_c:1,meteo_vent_kmh:1,meteo_vent_dir:1,meteo_pluie_mm:1,meteo_pluie_24h:1,meteo_nuages_pct:1,photo:1,remarques:1})));
  z.file('sessions.csv',csv(S.sessions.map(s=>({session_id:s.id,plan_eau:s.plan_eau,debut:s.debut,fin:s.fin,mode:s.mode,support:s.support,remarques:s.remarques})),['session_id','plan_eau','debut','fin','mode','support','remarques']));
  z.file('poses.csv',csv(S.poses.map(p=>({pose_id:p.id,session_id:p.session_id,canne:p.canne,appat:p.appat,arome:p.arome,amorcage:p.amorcage,mise_a_l_eau:p.mise_a_l_eau,relevee:p.relevee,resultat:p.resultat,profondeur_m:p.profondeur_m,profondeur_source:p.profondeur_source,longitude:p.lon,latitude:p.lat,precision_gps_m:p.acc})),['pose_id','session_id','canne','appat','arome','amorcage','mise_a_l_eau','relevee','resultat','profondeur_m','profondeur_source','longitude','latitude','precision_gps_m']));
  photos.forEach(p=>z.file(p.name,p.blob));
@@ -558,7 +641,7 @@ async function restore(file){const j=JSON.parse(await file.text());if(!j.prises)
  await load();render();toast('Sauvegarde restaurée')}
 async function seed(){if(S.prises.some(p=>p.importe)&&!confirm('Des prises importées existent déjà. Importer à nouveau ?'))return;
  for(const r of SEED)await put('prises',{session_id:null,pose_id:null,plan_eau:r.plan_eau,date_heure:r.date_heure,espece:r.espece,nombre:1,taille_cm:r.taille_cm,poids_kg:r.poids_kg,garde:null,photo_id:null,technique:null,leurre_type:null,leurre_couleur:null,profondeur_m:null,profondeur_source:null,precision_gps_m:null,lat:r.lat,lon:r.lon,importe:1,remarques:r.remarques});
- await load();render();toast(SEED.length+' prises importées ✓');meteoBackfill()}
+ await load();render();toast(SEED.length+' prises importées ✓');meteoBackfill();eauBackfill()}
 const backTo=()=>{let b=S.back||'home';if(b==='session'&&!S.active)b='home';if(b==='sess'&&!S.sd)b='hist';go(b)};
 async function openPose(c){S.back='session';S.pd={canne:c,appat:'Bouillette',arome:'Naturel',amorcage:'',mise_a_l_eau:nowStr(),relevee:null,resultat:null,src:'GPS'};
  const f=fresh()?fix:await getFixOnce();if(f)Object.assign(S.pd,{lat:f.lat,lon:f.lon,acc:Math.round(f.acc)});autoDepth(S.pd);go('pose')}
@@ -591,7 +674,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(D.sup){S.support=D.sup;render();return}
  if(D.start){startSession(D.start);return}
  if(D.new){openNew();return}
- if(D.edit){const p=S.prises.find(x=>x.id==D.edit);if(!p)return;if(S.view==='sess')readForm();S.back=S.view==='hist'?'hist':(S.view==='session'?'session':(S.view==='sess'?'sess':'home'));
+ if(D.edit){const p=S.prises.find(x=>x.id==D.edit);if(!p)return;if(S.view==='sess')readForm();S.back=(S.view==='hist'||S.view==='album')?S.view:(S.view==='session'?'session':(S.view==='sess'?'sess':'home'));
    S.draft={...p,_dt0:p.date_heure,prof_auto:p.profondeur_source==='Bathymétrie'?p.profondeur_m:null,src:'Manuel',acc:p.precision_gps_m,technique:p.technique||'Lancer',technique_on:!!p.technique,leurre_type:p.leurre_type||'Shad',leurre_couleur:p.leurre_couleur||'Naturel',garde:p.garde||'Relâché',remarques:p.remarques||''};go('prise');return}
  if(D.seg){readForm();const[k,v]=D.seg.split('|');cur()[k]=v;const y=scrollY;render();scrollTo(0,y);return}
  if(D.esp){readForm();S.draft.espece=D.esp;const y=scrollY;render();scrollTo(0,y);return}
@@ -607,7 +690,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
     stopGPS();await load();toast('Session terminée · '+dur(toDate(s.fin)-toDate(s.debut)));go('home')}break;
   case'mypos':{const f=await getFixOnce();if(f){setPoint(f.lat,f.lon,'GPS',f.acc);if(map)map.setView([f.lat,f.lon],17)}else toast('Position GPS indisponible')}break;
   case'center':if(map){const c=map.getCenter();setPoint(c.lat,c.lng,'Manuel');toast('Point placé')}break;
-  case'cancelprise':S.draft=null;backTo();break;
+  case'cancelprise':if(S.imp){await impNext();break}S.draft=null;backTo();break;
   case'saveprise':savePrise();break;
   case'delprise':if(confirm('Supprimer cette prise ?')){await del('prises',S.draft.id);S.draft=null;await load();backTo()}break;
   case'cancelpose':S.pd=null;backTo();break;
@@ -618,12 +701,15 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   case'delsess':delSess();break;
   case'regsave':try{const j=JSON.parse($('#regjson').value);if(!j.especes||!j.heures)throw 0;S.reg=j;await kvSet('reg',j);toast('Réglementation enregistrée ✓');render()}catch(_){toast('Texte invalide')}break;
   case'regreset':S.reg=null;await kvSet('reg',null);render();toast('Valeurs d\'origine');break;
-  case'depthfill':backfillDepth();break;case'meteofill':meteoBackfill(true);break;
+  case'depthfill':backfillDepth();break;case'meteofill':meteoBackfill(true);break;case'eaufill':eauBackfill(true);break;
   case'export':doExport();break;case'backup':backup();break;case'seed':seed();break}
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.f==='taille_cm'&&S.view==='prise'){readForm();const w=$('#regwarn');if(w)w.innerHTML=regWarn(S.draft)}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&(t.dataset.cs==='y0'||t.dataset.cs==='y1')){const a=$('[data-cs=y0]'),b=$('[data-cs=y1]');if(+a.value>+b.value){if(t===a)b.value=a.value;else a.value=b.value}$('#ylab').textContent=a.value===b.value?a.value:a.value+' → '+b.value}});
 document.addEventListener('change',async e=>{const t=e.target;
+ if(t.dataset.cs){if(t.dataset.cs==='esp')S.stat.esp=t.value;else{const a=+$('[data-cs=y0]').value,b=+$('[data-cs=y1]').value;S.stat.y0=Math.min(a,b);S.stat.y1=Math.max(a,b)}render();return}
  if(t.dataset.sel){readForm();const dd=cur();dd[t.dataset.sel]=t.value||dd[t.dataset.sel];const y=scrollY;render();scrollTo(0,y)}
+ if(t.id==='f_imp'&&t.files.length){const fl=[...t.files];t.value='';S.imp=null;impStart(fl);return}
  if(t.id==='f_photo'&&t.files[0]){readForm();S.draft.photoBlob=await resizePhoto(t.files[0]);S.draft.photoName=t.files[0].name;$('#ph').textContent='Photo prête : '+t.files[0].name}
  if(t.dataset.sel||t.dataset.f){}
  if(t.dataset.hf){S.hf[t.dataset.hf]=t.value;render();return}
@@ -634,7 +720,7 @@ document.addEventListener('change',async e=>{const t=e.target;
 /* ---------- démarrage ---------- */
 (async()=>{try{await openDB();S.last=await kvGet('last');S.seuils=(await kvGet('seuils'))||DEF_SEUILS;S.level=(await kvGet('niveau'))||429.3;S.res=(await kvGet('res'))||5;S.reg=(await kvGet('reg'))||null;S.grid=await kvGet('bathy')||null;if(S.grid)S.grid.a=new Int16Array(S.grid.buf);await load();
  if(S.active){S.view='session'}}catch(err){document.getElementById('app').innerHTML='<div class="card">Le stockage local n\'est pas disponible dans ce navigateur.</div>';return}
- render();tick=setInterval(tickNow,1000);setTimeout(()=>meteoBackfill(),1500);addEventListener('online',()=>meteoBackfill());
+ render();tick=setInterval(tickNow,1000);setTimeout(()=>{meteoBackfill();eauBackfill()},1500);addEventListener('online',()=>eauBackfill());addEventListener('online',()=>meteoBackfill());
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 </script>
 </body>
