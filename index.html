@@ -68,12 +68,82 @@ textarea.in{padding:10px 12px;min-height:80px}
 <div id="app"></div>
 <script src="lib/leaflet.js"></script>
 <script src="lib/jszip.min.js"></script>
+<script src="lib/geotiff.js"></script>
 <script>
 const LISTES={"appat": ["Bouillette", "Pop-up", "Pellet", "Maïs", "Vers", "Poisson mort", "Tiger Nuts", "Autre"], "arome": ["Naturel", "Vanille", "Carné", "Fruité"], "espece": ["Carpe commune", "Carpe miroir", "Carpe cuir", "Carpe amour", "Brochet", "Sandre", "Perche", "Silure", "Tanche", "Brème", "Gardon", "Rotengle", "Chevaine", "Corégone (palée)", "Truite", "Lotte", "Anguille", "Autre"], "garde": ["Gardé", "Relâché"], "leurre_couleur": ["Naturel", "Blanc", "Chartreuse", "Noir", "Rouge", "Orange", "Motif perche", "Autre"], "leurre_type": ["Shad", "Jerkbait", "Crankbait", "Swimbait", "Jig", "Cuillère", "Spinnerbait", "Popper", "Autre"], "technique": ["Lancer", "Traîne", "Verticale"], "mode": ["Leurre", "Posé"], "support": ["Bateau", "Bord"], "resultat": ["Touche", "Rien"]};
 const SEED=[{"date_heure": "2025-04-16 17:00:00", "espece": "Brochet", "taille_cm": 60.0, "poids_kg": null, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.097178, "lat": 46.951687}, {"date_heure": "2025-06-15 09:38:16", "espece": "Brochet", "taille_cm": 61.0, "poids_kg": 2.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.119155, "lat": 46.948018}, {"date_heure": "2025-06-20 20:58:05", "espece": "Brochet", "taille_cm": 52.0, "poids_kg": 1.5, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.119922, "lat": 46.945804}, {"date_heure": "2025-06-20 21:28:33", "espece": "Brochet", "taille_cm": 57.0, "poids_kg": 2.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.113871, "lat": 46.950486}, {"date_heure": "2025-07-04 20:13:38", "espece": "Brochet", "taille_cm": 102.0, "poids_kg": 7.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.111037, "lat": 46.949559}, {"date_heure": "2025-06-29 08:50:16", "espece": "Brochet", "taille_cm": 47.0, "poids_kg": 1.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.065741, "lat": 46.940759}, {"date_heure": "2026-04-16 15:52:00", "espece": "Brochet", "taille_cm": 61.0, "poids_kg": 2.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.093175, "lat": 46.950179}, {"date_heure": "2026-05-23 11:32:26", "espece": "Brochet", "taille_cm": 55.0, "poids_kg": 1.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.085304, "lat": 46.947244}, {"date_heure": "2026-06-21 19:39:43", "espece": "Brochet", "taille_cm": 47.0, "poids_kg": null, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.112589, "lat": 46.953201}, {"date_heure": "2026-08-12 11:55:39", "espece": "Autre", "taille_cm": 45.0, "poids_kg": 1.5, "plan_eau": null, "remarques": "Tassergal (hors Morat, position en Camargue)", "lon": 4.446416, "lat": 43.454366}, {"date_heure": "2026-09-17 17:19:13", "espece": "Brochet", "taille_cm": 65.0, "poids_kg": 2.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.111992, "lat": 46.953865}, {"date_heure": "2026-09-19 09:47:31", "espece": "Brochet", "taille_cm": 60.0, "poids_kg": 1.5, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.112017, "lat": 46.952596}, {"date_heure": "2026-09-30 18:47:14", "espece": "Brochet", "taille_cm": 55.0, "poids_kg": null, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.11204, "lat": 46.951686}, {"date_heure": "2026-09-30 18:51:57", "espece": "Brochet", "taille_cm": 50.0, "poids_kg": null, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.112219, "lat": 46.951833}, {"date_heure": "2026-09-30 19:27:20", "espece": "Brochet", "taille_cm": 50.0, "poids_kg": null, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.112477, "lat": 46.951714}, {"date_heure": "2026-10-20 16:33:24", "espece": "Brochet", "taille_cm": 47.0, "poids_kg": 1.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.113218, "lat": 46.953599}, {"date_heure": "2026-10-20 16:43:00", "espece": "Brochet", "taille_cm": 45.0, "poids_kg": 1.0, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.111569, "lat": 46.953615}, {"date_heure": null, "espece": "Brochet", "taille_cm": 51.0, "poids_kg": null, "plan_eau": "Lac de Morat", "remarques": null, "lon": 7.106111, "lat": 46.954354}];
 const DEF_SEUILS={Brochet:{u:'cm',v:80},Sandre:{u:'cm',v:70},Perche:{u:'cm',v:40},Carpe:{u:'kg',v:15},Silure:{u:'cm',v:130}};
 const PLAN_EAU='Lac de Morat',CENTRE=[46.9265,7.1127];
 const FAV=['Brochet','Perche','Sandre','Carpe commune','Carpe miroir','Silure'];
+/* Poissons cartoon : dessinés en SVG, tête à gauche */
+let _fid=0;
+const OUT='#0b1a12';
+const FISH={
+ 'Brochet':{len:92,h:23,col:'#6f9a4a',belly:'#e3ecb8',fin:'#d98a3d',pat:'spots',pc:'#e8e3a0',dorsal:'back',tail:'fork',bill:1},
+ 'Perche':{len:68,h:36,col:'#9fb23f',belly:'#f0e68c',fin:'#e5533a',pat:'bars',pc:'#3d4a1d',dorsal:'two',tail:'fork',hump:1},
+ 'Sandre':{len:86,h:25,col:'#8c9e7c',belly:'#e8ecd8',fin:'#8c9e7c',pat:'bars',pc:'#4b5c47',dorsal:'two',tail:'fork',eye:'#eef5b8'},
+ 'Carpe commune':{len:74,h:36,col:'#b98d3c',belly:'#f2dca4',fin:'#8a6a2c',pat:'scales',pc:'#8a6a2c',dorsal:'long',tail:'fork',barb:2},
+ 'Carpe miroir':{len:74,h:36,col:'#a98a50',belly:'#efdca8',fin:'#7c6538',pat:'mirror',pc:'#e9d9a0',dorsal:'long',tail:'fork',barb:2},
+ 'Carpe cuir':{len:74,h:36,col:'#8d6d42',belly:'#e4cf9c',fin:'#664d2c',pat:'none',pc:'#fff',dorsal:'long',tail:'fork',barb:2},
+ 'Carpe amour':{len:88,h:27,col:'#7f8d4c',belly:'#e6e8b4',fin:'#6a7a3c',pat:'scales',pc:'#5f6e34',dorsal:'mid',tail:'fork'},
+ 'Silure':{len:86,h:30,col:'#6b7a5e',belly:'#d6d6b4',fin:'#55654a',pat:'mottle',pc:'#2f3a2c',dorsal:'tiny',tail:'round',wide:1,barb:4,anal:'long',eye:'#e8e7c8',small:1},
+ 'Tanche':{len:68,h:36,col:'#6e8c3c',belly:'#d9dc94',fin:'#52702d',pat:'none',pc:'#fff',dorsal:'round',tail:'round',barb:1,eye:'#f0b13a'},
+ 'Brème':{len:62,h:46,col:'#b3a57a',belly:'#e9e1c0',fin:'#7c7358',pat:'none',pc:'#fff',dorsal:'mid',tail:'fork',anal:'long'},
+ 'Gardon':{len:68,h:32,col:'#a8bdc4',belly:'#f1f6f5',fin:'#e5533a',pat:'none',pc:'#fff',dorsal:'mid',tail:'fork',eye:'#f2a03d'},
+ 'Rotengle':{len:64,h:34,col:'#c9b45e',belly:'#f5edc2',fin:'#e5442f',pat:'none',pc:'#fff',dorsal:'back',tail:'fork',eye:'#f2a03d',up:1},
+ 'Chevaine':{len:80,h:30,col:'#6d7e3b',belly:'#eee7bb',fin:'#e8703a',pat:'scales',pc:'#4b5a29',dorsal:'back',tail:'fork'},
+ 'Corégone (palée)':{len:84,h:25,col:'#b5c4d0',belly:'#f4f8fa',fin:'#9db0bf',pat:'none',pc:'#fff',dorsal:'mid',tail:'fork',adip:1,small:1},
+ 'Truite':{len:84,h:27,col:'#928c56',belly:'#f2ebc4',fin:'#b9a35a',pat:'trout',pc:'#e04a3a',dorsal:'mid',tail:'fork',adip:1},
+ 'Lotte':{eel:1,len:94,h:17,col:'#7d6c3a',belly:'#d8c98e',fin:'#6a5a2c',pat:'mottle',pc:'#51431f',barb:1,flat:1},
+ 'Anguille':{eel:1,len:98,h:12,col:'#4b5e3b',belly:'#d3dfa8',fin:'#3c4c2e',pat:'none',pc:'#fff'},
+ '_':{len:74,h:34,col:'#5aa3cc',belly:'#d7eef9',fin:'#2f7fa8',pat:'none',pc:'#fff',dorsal:'mid',tail:'fork'}
+};
+function fishSVG(sp,px=36){
+ const P=FISH[sp]||FISH[(sp||'').startsWith('Carpe')?'Carpe commune':'_'],id='f'+(++_fid),cy=34,hx=8,L=P.len,H=P.h,xt=hx+L;
+ let d='',body='';
+ if(P.eel){
+  const w=H;body=`<path id="${id}p" d="M${hx+4},${cy+2} C ${hx+20},${cy-16} ${hx+36},${cy+18} ${hx+54},${cy} S ${hx+82},${cy-14} ${xt+8},${cy+4}" fill="none" stroke="${OUT}" stroke-width="${w+3.2}" stroke-linecap="round"/><path d="M${hx+4},${cy+2} C ${hx+20},${cy-16} ${hx+36},${cy+18} ${hx+54},${cy} S ${hx+82},${cy-14} ${xt+8},${cy+4}" fill="none" stroke="${P.col}" stroke-width="${w}" stroke-linecap="round"/><path d="M${hx+10},${cy+4} C ${hx+22},${cy-8} ${hx+38},${cy+24} ${hx+54},${cy+6} S ${hx+80},${cy-8} ${xt},${cy+8}" fill="none" stroke="${P.belly}" stroke-width="${w*.35}" stroke-linecap="round" opacity=".85"/>`;
+  const ex=hx+9,ey=cy-3;
+  body+=`<circle cx="${ex}" cy="${ey}" r="3.6" fill="#fff" stroke="${OUT}" stroke-width="1.2"/><circle cx="${ex-.5}" cy="${ey}" r="1.8" fill="${OUT}"/><circle cx="${ex-1.3}" cy="${ey-.9}" r=".7" fill="#fff"/><path d="M${hx+2},${cy+4} q4,3 8,1" stroke="${OUT}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
+  if(P.barb)body+=`<path d="M${hx+1},${cy+7} q-1,5 2,7" stroke="${OUT}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
+  if(P.pat==='mottle')for(let i=0;i<9;i++)body+=`<circle cx="${hx+16+i*9}" cy="${cy+Math.sin(i*1.3)*7}" r="${2.2+(i%3)}" fill="${P.pc}" opacity=".55"/>`;
+  return `<svg viewBox="0 0 128 64" width="${px*2}" height="${px}" role="img" aria-label="${esc(sp)}">${body}</svg>`}
+ // corps
+ const top=cy-H/2,bot=cy+H/2,hu=P.hump?4:0,sn=P.bill?-4:0,mid=hx+L*.52;
+ const bodyP=`M${hx+sn},${cy+(P.up?-2:1)} C ${hx+L*.06},${top+3-hu} ${hx+L*.3},${top-hu} ${mid},${top-hu*.6} S ${xt-6},${cy-H*.2} ${xt},${cy-H*.13} L ${xt},${cy+H*.13} C ${xt-6},${cy+H*.2} ${hx+L*.74},${bot+1} ${mid},${bot} S ${hx+L*.06},${bot-3} ${hx+sn},${cy+(P.up?-2:1)} Z`;
+ const tl=P.tail==='round'?20:19,tH=P.tail==='round'?H*.42:H*.62;
+ const tailP=P.tail==='round'?`M${xt-3},${cy-H*.14} C ${xt+tl*.6},${cy-tH} ${xt+tl},${cy-tH*.4} ${xt+tl},${cy} C ${xt+tl},${cy+tH*.4} ${xt+tl*.6},${cy+tH} ${xt-3},${cy+H*.14} Z`:`M${xt-3},${cy-H*.14} L ${xt+tl},${cy-tH} Q ${xt+tl*.55},${cy} ${xt+tl},${cy+tH} L ${xt-3},${cy+H*.14} Z`;
+ const f=(p,col)=>`<path d="${p}" fill="${col}" stroke="${OUT}" stroke-width="1.6" stroke-linejoin="round"/>`;
+ let fins='';
+ // dorsale
+ const dd={mid:[.38,.72,9],long:[.22,.78,9],back:[.62,.88,10],tiny:[.5,.62,4],round:[.36,.74,8]}[P.dorsal];
+ if(P.dorsal==='two'){fins+=f(`M${hx+L*.28},${top+2} L ${hx+L*.32},${top-10} L ${hx+L*.38},${top-6} L ${hx+L*.44},${top-11} L ${hx+L*.5},${top-5} L ${hx+L*.54},${top+1} Z`,P.fin);fins+=f(`M${hx+L*.6},${top+1} Q ${hx+L*.66},${top-8} ${hx+L*.78},${top+3} Z`,P.fin)}
+ else if(dd)fins+=f(`M${hx+L*dd[0]},${top+1} Q ${hx+L*(dd[0]+dd[1])/2},${top-dd[2]*1.3} ${hx+L*dd[1]},${top+2} Z`,P.fin);
+ if(P.adip)fins+=f(`M${hx+L*.76},${top+3} q4,-7 8,0 Z`,P.fin);
+ // anale + pelviennes
+ const aE=P.anal==='long'?.9:.78,aS=P.anal==='long'?.46:.66;
+ fins+=f(`M${hx+L*aS},${bot-2} Q ${hx+L*(aS+aE)/2},${bot+9} ${hx+L*aE},${bot-3} Z`,P.fin);
+ fins+=f(`M${hx+L*.36},${bot-1} q4,9 12,6 q-2,-3 -4,-7 Z`,P.fin);
+ const defs=`<clipPath id="${id}c"><path d="${bodyP}"/></clipPath>`;
+ let pat='';
+ pat+=`<ellipse cx="${mid}" cy="${bot-2}" rx="${L*.42}" ry="${H*.26}" fill="${P.belly}" clip-path="url(#${id}c)"/>`;
+ if(P.pat==='bars')for(let i=0;i<5;i++)pat+=`<path d="M${hx+L*(.3+i*.1)},${top-6} q4,${H*.5} -2,${H+8}" stroke="${P.pc}" stroke-width="4.5" fill="none" opacity=".75" clip-path="url(#${id}c)"/>`;
+ if(P.pat==='spots')for(let r=0;r<2;r++)for(let i=0;i<7;i++)pat+=`<ellipse cx="${hx+L*(.2+i*.11)+r*5}" cy="${cy-H*.12+r*H*.28}" rx="2.7" ry="1.9" fill="${P.pc}" clip-path="url(#${id}c)"/>`;
+ if(P.pat==='trout'){for(let i=0;i<9;i++)pat+=`<circle cx="${hx+L*(.2+i*.075)}" cy="${cy-H*.18+(i%3)*H*.17}" r="1.8" fill="${i%3===1?P.pc:'#2b3a2b'}" clip-path="url(#${id}c)"/>`}
+ if(P.pat==='mottle')for(let i=0;i<10;i++)pat+=`<circle cx="${hx+L*(.1+i*.09)}" cy="${cy+Math.sin(i*2.1)*H*.2}" r="${2.4+(i%3)}" fill="${P.pc}" opacity=".55" clip-path="url(#${id}c)"/>`;
+ if(P.pat==='scales')for(let r=0;r<3;r++)for(let i=0;i<6;i++)pat+=`<path d="M${hx+L*(.34+i*.1)+(r%2)*5},${cy-H*.25+r*H*.22} q4,3 0,7" stroke="${P.pc}" stroke-width="1.2" fill="none" opacity=".6" clip-path="url(#${id}c)"/>`;
+ if(P.pat==='mirror')for(const[a,b,r]of[[.36,-.18,5.5],[.52,.05,6.5],[.7,-.12,5],[.44,.2,4.5],[.62,.22,4]])pat+=`<circle cx="${hx+L*a}" cy="${cy+H*b}" r="${r}" fill="${P.pc}" stroke="#a8863c" stroke-width="1" opacity=".9" clip-path="url(#${id}c)"/>`;
+ // tête : œil + bouche
+ const ex=hx+L*.2+(P.wide?-3:0),ey=cy-H*.13,er=P.small?3.4:(P.eye&&P.eye!=='#f0b13a'&&P.eye!=='#f2a03d'?5.8:5);
+ let face=`<circle cx="${ex}" cy="${ey}" r="${er}" fill="${P.eye||'#fff'}" stroke="${OUT}" stroke-width="1.4"/><circle cx="${ex-.8}" cy="${ey}" r="${er*.5}" fill="${OUT}"/><circle cx="${ex-1.8}" cy="${ey-1.2}" r="${er*.2}" fill="#fff"/>`;
+ const my=cy+H*.12;
+ face+=P.wide?`<path d="M${hx+1},${my-3} Q ${hx+L*.16},${my+7} ${hx+L*.3},${my-1}" stroke="${OUT}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`:`<path d="M${hx+sn+1},${my} q${L*.05},${5} ${L*.12},${1}" stroke="${OUT}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+ face+=`<path d="M${hx+L*.31},${cy-H*.3} q3,${H*.3} 0,${H*.6}" stroke="${OUT}" stroke-width="1.2" fill="none" opacity=".45"/>`;
+ if(P.bill)face+=`<path d="M${hx-3},${cy-1} q-4,3 0,6 q5,0 9,-2" fill="${P.col}" stroke="${OUT}" stroke-width="1.4"/>`;
+ if(P.barb){const n=P.barb;for(let i=0;i<n;i++){const l=n>2?10+i*2:5;face+=`<path d="M${hx+1},${my+1} q${-l*.6},${3+i*2.4} ${-l*.2},${l*.9+i}" stroke="${OUT}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`}}
+ return `<svg viewBox="0 0 128 64" width="${px*2}" height="${px}" role="img" aria-label="${esc(sp)}"><defs>${defs}</defs>${f(tailP,P.fin)}${fins}<path d="${bodyP}" fill="${P.col}"/>${pat}<path d="${bodyP}" fill="none" stroke="${OUT}" stroke-width="1.8" stroke-linejoin="round"/>${face}</svg>`}
+const fishImg=(sp,px=34)=>`<span class="fish" style="display:inline-flex;flex:0 0 auto;width:${px*2}px;height:${px}px;margin-right:6px">${fishSVG(sp,px)}</span>`;
+
 /* ---------- base de données locale (IndexedDB) ---------- */
 let db;
 const openDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('journal_peche',1);
@@ -99,7 +169,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const num=v=>{v=String(v).replace(',','.').trim();return v===''||isNaN(+v)?null:+v};
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 /* ---------- état ---------- */
-let S={stat:{tab:'vue',year:'all',mode:'all'},seuils:null,view:'home',sessions:[],prises:[],poses:[],active:null,draft:null,support:'Bateau',back:'home',poseForm:null};
+let S={reg:null,hf:{esp:'',from:'',to:''},res:5,grid:null,level:429.3,stat:{tab:'vue',year:'all',mode:'all'},seuils:null,view:'home',sessions:[],prises:[],poses:[],active:null,draft:null,support:'Bateau',back:'home',poseForm:null};
 let fix=null,watchId=null,map=null,tick=null;
 async function load(){S.sessions=await all('sessions');S.prises=await all('prises');S.poses=await all('poses');
  S.active=S.sessions.find(s=>!s.fin)||null;if(S.active)startGPS()}
@@ -123,9 +193,9 @@ function killMap(){if(map){map.remove();map=null}}
 function go(v,extra){Object.assign(S,extra||{});S.view=v;render();window.scrollTo(0,0)}
 function render(){killMap();const a=$('#app');let h='';
  if(S.view==='home')h=vHome();else if(S.view==='session')h=S.active&&S.active.mode==='Posé'?vPose():vLeurre();
- else if(S.view==='prise')h=vPrise();else if(S.view==='pose')h=vPoseForm();else if(S.view==='sess')h=vSess();else if(S.view==='hist')h=vHist();else if(S.view==='reg')h=vReg();else if(S.view==='stats')h=vStats();
+ else if(S.view==='prise')h=vPrise();else if(S.view==='pose')h=vPoseForm();else if(S.view==='sess')h=vSess();else if(S.view==='hist')h=vHist();else if(S.view==='reg')h=vReg();else if(S.view==='stats')h=vStats();else if(S.view==='rules')h=vRules();
  a.innerHTML=h+(['prise','pose','sess'].includes(S.view)?'':tabbar());after();gpsBadge()}
-function tabbar(){const t=(v,i,l)=>`<button class="${S.view===v||(v==='home'&&S.view==='session')?'on':''}" data-go="${v}"><i>${i}</i>${l}</button>`;
+function tabbar(){const t=(v,i,l)=>`<button class="${S.view===v||(v==='home'&&(S.view==='session'||S.view==='rules'))?'on':''}" data-go="${v}"><i>${i}</i>${l}</button>`;
  return `<div class="tab">${t('home','🎣','Accueil')}${t('stats','📊','Stats')}${t('hist','📖','Journal')}${t('reg','⚙️','Réglages')}</div>`}
 /* ---------- accueil ---------- */
 function vHome(){
@@ -136,12 +206,13 @@ function vHome(){
   h+=`<div class="card"><h3>Session en cours · ${s.mode}</h3><div class="sub" style="margin:-6px 0 12px">Départ ${hhmm(s.debut)} · <span data-dur="${s.debut}"></span> · ${s.support}</div><button class="btn" data-go="session">Reprendre la session</button></div>`}
  else{h+=`<div class="card"><h3>Démarrer une session</h3><div class="seg" id="sup"><button class="${S.support==='Bateau'?'on':''}" data-sup="Bateau">⛵ Bateau</button><button class="${S.support==='Bord'?'on':''}" data-sup="Bord">🏞️ Bord</button></div>
   <div class="row" style="margin-top:12px"><button class="btn" data-start="Leurre">🎣 Leurre</button><button class="btn" data-start="Posé">⏱️ Posé</button></div></div>`}
+ h+=vHomeReg();
  h+=`<div class="counters"><div><b>${n}</b><span>prises</span></div><div><b>${sorties}</b><span>sorties</span></div><div><b>${new Set(S.prises.map(p=>p.espece)).size}</b><span>espèces</span></div></div>`;
  h+=`<button class="btn sec" style="margin-bottom:12px" data-go="stats">📊 Voir mes statistiques</button>`;
  h+=`<div class="card"><h3>Dernières prises</h3>${last.length?last.map(itemPrise).join(''):'<div class="empty">Aucune prise pour le moment.</div>'}</div>`;
  if(!S.prises.length&&SEED.length)h+=`<div class="card"><h3>Tes anciennes prises</h3><p class="mut" style="margin:0 0 10px">${SEED.length} prises du gpkg sont prêtes à être importées.</p><button class="btn sec" data-act="seed">Importer mes anciennes prises</button></div>`;
  return h}
-function itemPrise(p){return `<div class="item" data-edit="${p.id}"><div class="big">${p.taille_cm!=null?p.taille_cm+' cm':'—'}</div><div class="m"><b>${esc(p.espece||'?')}${p.nombre>1?' ×'+p.nombre:''}</b><small>${dmy(p.date_heure)} ${hhmm(p.date_heure)}${p.poids_kg!=null?' · '+p.poids_kg+' kg':''}${p.technique?' · '+p.technique:''}</small></div><span class="mut">${p.photo_id?'📷':''}${p.lat==null?'📍?':''}</span></div>`}
+function itemPrise(p){return `<div class="item" data-edit="${p.id}">${fishImg(p.espece,30)}<div class="m"><b>${esc(p.espece||'?')}${p.nombre>1?' ×'+p.nombre:''}${p.taille_cm!=null?' · '+p.taille_cm+' cm':''}</b><small>${dmy(p.date_heure)} ${hhmm(p.date_heure)}${p.poids_kg!=null?' · '+p.poids_kg+' kg':''}${p.technique?' · '+p.technique:''}</small></div><span class="mut">${p.photo_id?'📷':''}${p.lat==null?'📍?':''}</span></div>`}
 /* ---------- session leurre ---------- */
 function vLeurre(){const s=S.active;if(!s)return vHome();
  const ps=S.prises.filter(p=>p.session_id===s.id).sort((a,b)=>b.date_heure.localeCompare(a.date_heure));
@@ -171,20 +242,20 @@ function cur(){return S.view==='pose'?S.pd:S.view==='sess'?S.sd:S.draft}
 const dtv=s=>s?s.slice(0,16).replace(' ','T'):'';
 const segB=(d,k,arr)=>`<div class="seg">${arr.map(v=>`<button class="${d[k]===v?'on':''}" data-seg="${k}|${v}">${v}</button>`).join('')}</div>`;
 const selB=(d,k,arr)=>`<select class="in" data-sel="${k}">${arr.map(v=>`<option ${d[k]===v?'selected':''}>${v}</option>`).join('')}</select>`;
-const mapBox=()=>`<div class="mapw"><div class="map tall" id="map"></div><div class="ret"></div></div><div class="row" style="margin-top:10px"><button class="btn sec small" data-act="mypos">📍 Ma position</button><button class="btn sec small" data-act="center">🎯 Placer ici</button></div><div class="sub" id="posinfo" style="margin-top:8px">${posText()}</div><div class="sub">Déplace la carte : la cible indique l'emplacement. Tu peux aussi toucher la carte.</div>`;
+const mapBox=()=>`<div class="mapw"><div class="map tall" id="map"></div><div class="ret"></div></div><div class="row" style="margin-top:10px"><button class="btn sec small" data-act="mypos">📍 Ma position</button><button class="btn sec small" data-act="center">🎯 Placer ici</button></div><div class="sub" id="posinfo" style="margin-top:8px">${posText()}</div><div class="sub" id="depthinfo" style="color:var(--acc)">${depthInfo(cur())}</div><div class="sub">Déplace la carte : la cible indique l'emplacement. Tu peux aussi toucher la carte.</div>`;
 function vPrise(){const d=S.draft,s=S.active,pose=d.pose_id?S.poses.find(p=>p.id===d.pose_id):null;
  const spPlus=LISTES.espece.filter(e=>!FAV.includes(e));
  const seg=(k,arr)=>segB(d,k,arr),sel=(k,arr)=>selB(d,k,arr);
  return `<div class="top"><div><h1>${d.id?'Modifier la prise':'Nouvelle prise'}</h1><div class="sub">${pose?'Canne '+pose.canne:''}</div></div><span class="gps"></span></div>
  <div class="card"><h3>Position</h3>${mapBox()}</div>
  ${isLeurre(d)?`<div class="card"><h3>Technique</h3>${seg('technique',LISTES.technique)}<label class="lbl">Leurre</label><div class="row">${sel('leurre_type',LISTES.leurre_type)}${sel('leurre_couleur',LISTES.leurre_couleur)}</div></div>`:''}
- <div class="card"><h3>Poisson</h3><div class="chips">${FAV.map(e=>`<button class="chip ${d.espece===e?'on':''}" data-esp="${e}">${e}</button>`).join('')}</div>
+ <div class="card"><h3>Poisson</h3><div class="chips">${FAV.map(e=>`<button class="chip ${d.espece===e?'on':''}" data-esp="${e}" style="display:inline-flex;align-items:center;padding-left:8px">${fishImg(e,24)}${e}</button>`).join('')}</div>
  <label class="lbl">Autre espèce</label><select class="in" data-sel="espece"><option value="">—</option>${spPlus.map(v=>`<option ${d.espece===v?'selected':''}>${v}</option>`).join('')}</select>
  ${d.espece==='Perche'?`<label class="lbl">Nombre de perches</label><div class="row"><input class="in" id="f_nombre" data-f="nombre" data-t="int" inputmode="numeric" value="${d.nombre}"><button class="btn sec small" data-nb="1">+1</button><button class="btn sec small" data-nb="5">+5</button><button class="btn sec small" data-nb="10">+10</button></div>`:''}
  <div class="row"><div><label class="lbl">Taille (cm)</label><input class="in" data-f="taille_cm" data-t="num" inputmode="decimal" value="${d.taille_cm??''}"></div><div><label class="lbl">Poids (kg)</label><input class="in" data-f="poids_kg" data-t="num" inputmode="decimal" value="${d.poids_kg??''}"></div></div>
- <label class="lbl">Gardé ou relâché</label>${seg('garde',LISTES.garde)}</div>
+ <label class="lbl">Gardé ou relâché</label>${seg('garde',LISTES.garde)}<div id="regwarn">${regWarn(d)}</div></div>
  <div class="card"><h3>Photo</h3><label class="btn sec" style="cursor:pointer">📷 ${d.photoBlob||d.photo_id?'Changer la photo':'Prendre ou choisir une photo'}<input type="file" accept="image/*" id="f_photo" hidden></label><div id="ph" class="mut" style="margin-top:8px;font-size:14px">${d.photoBlob?'Photo prête : '+esc(d.photoName||''):d.photo_id?'Photo enregistrée.':''}</div></div>
- <div class="card"><h3>Détails</h3><label class="lbl">Date et heure</label><input class="in" type="datetime-local" data-f="date_heure" data-t="dt" value="${dtv(d.date_heure)}"><label class="lbl">Profondeur (m), facultatif</label><input class="in" data-f="profondeur_m" data-t="num" inputmode="decimal" value="${d.profondeur_m??''}"><div class="sub" style="margin-top:4px">Le calcul automatique avec la bathymétrie viendra dans une prochaine version.</div><label class="lbl">Remarques</label><textarea class="in" data-f="remarques" data-t="txt">${esc(d.remarques)}</textarea></div>
+ <div class="card"><h3>Détails</h3><label class="lbl">Date et heure</label><input class="in" type="datetime-local" data-f="date_heure" data-t="dt" value="${dtv(d.date_heure)}"><label class="lbl">Profondeur (m)</label><input class="in" data-f="profondeur_m" data-t="num" inputmode="decimal" value="${d.profondeur_m??''}"><div class="sub" style="margin-top:4px">Calculée automatiquement d'après la position ; modifie-la si tu la connais.</div>${meteoTxt(d)?`<label class="lbl">Conditions météo</label><div style="font-size:14px">${meteoTxt(d)}</div>`:''}<label class="lbl">Remarques</label><textarea class="in" data-f="remarques" data-t="txt">${esc(d.remarques)}</textarea></div>
  ${d.id?`<button class="btn warn" data-act="delprise" style="margin-bottom:12px">Supprimer cette prise</button>`:''}
  <div class="bar"><button class="btn sec" data-act="cancelprise" style="flex:1">Annuler</button><button class="btn" data-act="saveprise" style="flex:2">Enregistrer</button></div>`}
 /* ---------- fiche canne (mise à l'eau / modification) ---------- */
@@ -195,6 +266,7 @@ function vPoseForm(){const d=S.pd;
  <div class="card"><h3>Appât</h3>${selB(d,'appat',LISTES.appat)}
  ${AROME_OK(d.appat)?`<label class="lbl">Arôme</label>${segB(d,'arome',LISTES.arome)}`:''}
  <label class="lbl">Amorçage</label><input class="in" data-f="amorcage" data-t="txt" placeholder="ex. 1 kg de bouillettes" value="${esc(d.amorcage||'')}"></div>
+ <div class="card"><h3>Profondeur</h3><input class="in" data-f="profondeur_m" data-t="num" inputmode="decimal" value="${d.profondeur_m??''}"><div class="sub" style="margin-top:4px">Calculée d'après l'emplacement de la canne ; modifie-la si tu la connais.</div></div>
  <div class="card"><h3>Horaires</h3><label class="lbl">Mise à l'eau</label><input class="in" type="datetime-local" data-f="mise_a_l_eau" data-t="dt" value="${dtv(d.mise_a_l_eau)}">
  ${d.id?`<label class="lbl">Relevée (vide = encore à l'eau)</label><input class="in" type="datetime-local" data-f="relevee" data-t="dt" value="${dtv(d.relevee)}"><label class="lbl">Résultat</label>${segB(d,'resultat',LISTES.resultat)}`:''}</div>
  ${d.id?`<button class="btn warn" data-act="delpose" style="margin-bottom:12px">Supprimer cette canne</button>`:''}
@@ -213,12 +285,134 @@ function vSess(){const d=S.sd,ps=S.prises.filter(p=>p.session_id===d.id).sort((a
 function posText(){const d=cur();if(d.lat==null)return 'Aucune position : touche la carte ou utilise ta position.';
  return `${d.lat.toFixed(5)}, ${d.lon.toFixed(5)} · ${d.src==='GPS'?'GPS'+(d.acc!=null?' ±'+Math.round(d.acc)+' m':''):'point placé à la main'}`}
 /* ---------- journal ---------- */
-function vHist(){const ps=[...S.prises].sort((a,b)=>(b.date_heure||'').localeCompare(a.date_heure||''));
- const ss=[...S.sessions].sort((a,b)=>b.debut.localeCompare(a.debut));
- return `<div class="top"><div><h1>Journal</h1><div class="sub">${ps.length} prises · ${ss.length} sessions</div></div></div>
- <div class="card"><h3>Prises</h3>${ps.length?ps.map(itemPrise).join(''):'<div class="empty">Aucune prise.</div>'}</div>
+function vHist(){const f=S.hf;
+ const okD=d=>(!f.from||(d&&d.slice(0,10)>=f.from))&&(!f.to||(d&&d.slice(0,10)<=f.to));
+ const all=S.prises,ps=all.filter(p=>(!f.esp||grp(p.espece)===f.esp||p.espece===f.esp)&&okD(p.date_heure)).sort((a,b)=>(b.date_heure||'').localeCompare(a.date_heure||''));
+ const ss=S.sessions.filter(s=>okD(s.debut)).sort((a,b)=>b.debut.localeCompare(a.debut));
+ const spl=[...new Set(all.map(p=>p.espece).filter(Boolean))].sort(),act=f.esp||f.from||f.to;
+ return `<div class="top"><div><h1>Journal</h1><div class="sub">${ps.length}${act?' / '+all.length:''} prises · ${ss.length} sessions</div></div></div>
+ <div class="card"><h3>Filtrer</h3><label class="lbl" style="margin-top:0">Espèce</label><select class="in" data-hf="esp"><option value="">Toutes les espèces</option>${spl.map(e=>`<option ${f.esp===e?'selected':''}>${e}</option>`).join('')}</select>
+ <div class="row"><div><label class="lbl">Du</label><input class="in" type="date" data-hf="from" value="${f.from}"></div><div><label class="lbl">Au</label><input class="in" type="date" data-hf="to" value="${f.to}"></div></div>
+ <div class="chips" style="margin-top:10px">${[['Cette année',()=>{const y=new Date().getFullYear();return[y+'-01-01',y+'-12-31']}],['Ce mois',()=>{const d=new Date(),m=pad(d.getMonth()+1);return[d.getFullYear()+'-'+m+'-01',d.getFullYear()+'-'+m+'-31']}],['30 jours',()=>{const d=new Date(Date.now()-30*86400000);return[nowStr(d).slice(0,10),'']}]].map(([l],i)=>`<button class="chip" style="min-height:38px" data-hq="${i}">${l}</button>`).join('')}${act?'<button class="chip" style="min-height:38px;border-color:var(--red);color:var(--red)" data-hq="x">✕ Effacer</button>':''}</div></div>
+ <div class="card"><h3>Prises</h3>${ps.length?ps.map(itemPrise).join(''):'<div class="empty">Aucune prise avec ces filtres.</div>'}</div>
  <div class="card"><h3>Sessions</h3>${ss.length?ss.map(s=>`<div class="item" data-sess="${s.id}"><div class="big">${s.mode==='Leurre'?'🎣':'⏱️'}</div><div class="m"><b>${dmy(s.debut)} · ${s.mode} · ${s.support}</b><small>${hhmm(s.debut)}${s.fin?' → '+hhmm(s.fin)+' ('+dur(toDate(s.fin)-toDate(s.debut))+')':' · en cours'} · ${S.prises.filter(p=>p.session_id===s.id).length} prises</small></div></div>`).join(''):'<div class="empty">Aucune session.</div>'}</div>`}
 
+
+/* ---------- profondeur (bathymétrie swissBATHY3D) ---------- */
+function toLV95(lat,lon){const p=(lat*3600-169028.66)/10000,l=(lon*3600-26782.5)/10000;
+ return[2600072.37+211455.93*l-10938.51*l*p-0.36*l*p*p-44.54*l*l*l,1200147.07+308807.95*p+3745.25*l*l+76.63*p*p-194.56*l*l*p+119.79*p*p*p]}
+function depthAt(lat,lon){const g=S.grid;if(!g||lat==null)return null;const[E,N]=toLV95(lat,lon);
+ const fx=(E-g.minX)/g.cell-.5,fy=(g.maxY-N)/g.cell-.5,x0=Math.floor(fx),y0=Math.floor(fy);
+ if(x0<-1||y0<-1||x0>g.W||y0>g.H)return null;
+ const v=(x,y)=>{if(x<0||y<0||x>=g.W||y>=g.H)return null;const r=g.a[y*g.W+x];return r===-32768?null:r};
+ const q=[[x0,y0,(1-(fx-x0))*(1-(fy-y0))],[x0+1,y0,(fx-x0)*(1-(fy-y0))],[x0,y0+1,(1-(fx-x0))*(fy-y0)],[x0+1,y0+1,(fx-x0)*(fy-y0)]];
+ let sum=0,wt=0;for(const[x,y,w]of q){const r=v(x,y);if(r!=null){sum+=r*w;wt+=w}}
+ if(wt<0.5)return null;const raw=sum/wt/100;
+ const d=g.kind==='depth'?raw:S.level-(raw+400);return d>0.05?Math.round(d*10)/10:null}
+function autoDepth(d){if(!S.grid||d.lat==null)return;if(d.profondeur_m==null||d.profondeur_m===d.prof_auto){const v=depthAt(d.lat,d.lon);d.profondeur_m=v;d.prof_auto=v}}
+function depthInfo(d){if(!S.grid)return 'Profondeur automatique : bathymétrie pas encore installée (Réglages).';
+ if(d.profondeur_m==null)return 'Profondeur : hors de la zone bathymétrique (rive ou trop près du bord).';
+ return d.profondeur_m===d.prof_auto?`Profondeur ${d.profondeur_m} m, calculée d'après ta position et la bathymétrie swisstopo.`:`Profondeur ${d.profondeur_m} m, saisie à la main.`}
+async function importBathy(files){if(!window.GeoTIFF){toast('Lecteur GeoTIFF indisponible');return}
+ toast('Lecture de '+files.length+' fichier'+(files.length>1?'s':'')+'…');const T=[];
+ for(const f of files){try{const tf=await GeoTIFF.fromBlob(f),img=await tf.getImage(),gk=img.getGeoKeys(),ep=gk.ProjectedCSTypeGeoKey;
+   if(ep&&ep!==2056&&ep!==21781){toast('Système non géré dans '+f.name+' (EPSG '+ep+'). Il faut du LV95.');return}
+   T.push({img,bb:img.getBoundingBox(),nod:img.getGDALNoData()})}catch(e){toast('Fichier illisible : '+f.name);return}}
+ let minX=1e12,minY=1e12,maxX=-1e12,maxY=-1e12;T.forEach(t=>{minX=Math.min(minX,t.bb[0]);minY=Math.min(minY,t.bb[1]);maxX=Math.max(maxX,t.bb[2]);maxY=Math.max(maxY,t.bb[3])});
+ let cell=S.res||5;while(Math.ceil((maxX-minX)/cell)*Math.ceil((maxY-minY)/cell)>45e6)cell*=2;
+ const W=Math.ceil((maxX-minX)/cell),H=Math.ceil((maxY-minY)/cell),a=new Int16Array(W*H).fill(-32768);
+ let n=0,kind=null;
+ for(const t of T){const tw=Math.max(1,Math.round((t.bb[2]-t.bb[0])/cell)),th=Math.max(1,Math.round((t.bb[3]-t.bb[1])/cell));
+  const r=(await t.img.readRasters({width:tw,height:th,resampleMethod:'nearest',samples:[0]}))[0];
+  const ok=v=>isFinite(v)&&v>=-500&&v<=5000&&!(t.nod!=null&&v===t.nod);
+  if(!kind){let s1=0,n1=0;for(let k=0;k<r.length;k+=7){if(ok(r[k])){s1+=r[k];n1++}}if(!n1)continue;kind=s1/n1<200?'depth':'alt'}
+  const dx=(t.bb[2]-t.bb[0])/tw,dy=(t.bb[3]-t.bb[1])/th;
+  for(let i=0;i<th;i++)for(let j=0;j<tw;j++){const v=r[i*tw+j];if(!ok(v))continue;
+   const gx=Math.floor((t.bb[0]+(j+.5)*dx-minX)/cell),gy=Math.floor((maxY-(t.bb[3]-(i+.5)*dy))/cell);if(gx<0||gy<0||gx>=W||gy>=H)continue;
+   a[gy*W+gx]=Math.round((kind==='alt'?v-400:v)*100);n++}
+  toast('Fichier lu : '+(T.indexOf(t)+1)+'/'+T.length)}
+ if(!n){toast('Aucune valeur lue dans ces fichiers');return}
+ const g={minX,maxY,cell,W,H,kind,buf:a.buffer,n,date:nowStr()};await kvSet('bathy',g);g.a=a;S.grid=g;
+ toast('Bathymétrie installée ✓');render()}
+async function backfillDepth(){if(!S.grid)return toast('Installe d\'abord la bathymétrie');let k=0;
+ for(const p of S.prises)if(p.lat!=null&&p.profondeur_m==null){const v=depthAt(p.lat,p.lon);if(v!=null){p.profondeur_m=v;p.profondeur_source='Bathymétrie';await put('prises',p);k++}}
+ for(const p of S.poses)if(p.lat!=null&&p.profondeur_m==null){const v=depthAt(p.lat,p.lon);if(v!=null){p.profondeur_m=v;p.profondeur_source='Bathymétrie';await put('poses',p);k++}}
+ await load();render();toast(k+' profondeur'+(k>1?'s':'')+' calculée'+(k>1?'s':''))}
+/* ---------- météo (Open-Meteo) ---------- */
+const DIRS=['N','NE','E','SE','S','SO','O','NO'];const dirTxt=d=>d==null?'':DIRS[Math.round(d/45)%8];
+const meteoCache={};
+async function meteoFor(lat,lon,dateStr){const day=dateStr.slice(0,10),t=toDate(dateStr);
+ const key=day+'|'+(lat??CENTRE[0]).toFixed(1)+'|'+(lon??CENTRE[1]).toFixed(1);
+ if(!meteoCache[key]){const prev=nowStr(new Date(t.getTime()-86400000)).slice(0,10),age=(Date.now()-t)/86400000;
+  const base=age>8?'https://archive-api.open-meteo.com/v1/archive':'https://api.open-meteo.com/v1/forecast';
+  const url=`${base}?latitude=${(lat??CENTRE[0]).toFixed(3)}&longitude=${(lon??CENTRE[1]).toFixed(3)}&start_date=${prev}&end_date=${day}&hourly=temperature_2m,pressure_msl,precipitation,wind_speed_10m,wind_direction_10m,cloud_cover&wind_speed_unit=kmh&timezone=Europe%2FZurich`;
+  const r=await fetch(url);if(!r.ok)throw new Error('meteo '+r.status);meteoCache[key]=(await r.json()).hourly}
+ const H=meteoCache[key];let i=H.time.indexOf(day+'T'+pad(t.getHours()+(t.getMinutes()>=30?1:0)>23?23:t.getHours()+(t.getMinutes()>=30?1:0))+':00');
+ if(i<0)throw new Error('heure absente');const g=a=>a[i],p=H.pressure_msl;
+ const sumP=H.precipitation.slice(Math.max(0,i-23),i+1).reduce((a,b)=>a+(b||0),0);
+ return{meteo_pression_hpa:p[i]!=null?Math.round(p[i]*10)/10:null,meteo_tendance_3h:i>=3&&p[i]!=null&&p[i-3]!=null?Math.round((p[i]-p[i-3])*10)/10:null,meteo_temp_c:g(H.temperature_2m),meteo_vent_kmh:g(H.wind_speed_10m),meteo_vent_dir:g(H.wind_direction_10m),meteo_pluie_mm:g(H.precipitation),meteo_pluie_24h:Math.round(sumP*10)/10,meteo_nuages_pct:g(H.cloud_cover)}}
+let meteoBusy=false;
+async function meteoBackfill(manual){if(meteoBusy)return;meteoBusy=true;let ok=0,ko=0;
+ try{for(const p of S.prises){if(!p.date_heure||p.meteo_pression_hpa!=null||p.meteo_ko)continue;
+   if(toDate(p.date_heure)>new Date())continue;
+   try{Object.assign(p,await meteoFor(p.lat,p.lon,p.date_heure));await put('prises',p);ok++}catch(e){ko++;if(!navigator.onLine)break}}}
+ finally{meteoBusy=false}
+ if(ok)await load();if(manual||ok){if(S.view==='reg'||S.view==='stats'||S.view==='home')render()}
+ if(manual)toast(ok?ok+' prise'+(ok>1?'s':'')+' avec météo ✓':(ko?'Météo indisponible, réessaie avec du réseau':'Rien à compléter'))}
+const meteoTxt=p=>p.meteo_pression_hpa==null?'':`${p.meteo_pression_hpa} hPa${p.meteo_tendance_3h!=null?' ('+(p.meteo_tendance_3h>0?'↗ +':p.meteo_tendance_3h<0?'↘ ':'→ ')+p.meteo_tendance_3h+' en 3 h)':''} · ${p.meteo_temp_c} °C · vent ${Math.round(p.meteo_vent_kmh)} km/h ${dirTxt(p.meteo_vent_dir)} · pluie ${p.meteo_pluie_mm} mm (24 h : ${p.meteo_pluie_24h} mm) · nuages ${p.meteo_nuages_pct} %`;
+
+/* ---------- réglementation (Lac de Morat) ---------- */
+const REG0={annee:'2025–2027',source:'Règlement d’exécution du concordat sur la pêche dans le lac de Morat 2025-2027 (RSF 923.61). Résumé : toujours contrôler avec le texte officiel en vigueur.',
+ heures:{ete:[4,22],hiver:[6,19]},
+ especes:{
+  'Brochet':{min:45,open:[['01-01','03-14'],['04-16','12-31']],jour:5,an:100},
+  'Sandre':{min:null,open:[['01-01','04-14'],['06-01','12-31']],jour:5,an:50},
+  'Perche':{min:null,open:[['01-01','04-14'],['06-01','12-31']],jour:70,an:1500,note:'Selon le résumé du règlement, toute perche pêchée est à garder : à vérifier dans le texte officiel.'},
+  'Silure':{min:50,open:[['01-01','05-14'],['06-16','12-31']]},
+  'Corégone (palée)':{min:30,open:[['01-01','10-14']],jour:8,an:100},
+  'Truite':{min:45,open_by_year:{2025:[['01-12','10-19']],2026:[['01-18','10-25']],2027:[['01-17','10-24']]},jour:2,an:20},
+  'Anguille':{interdit:true}},
+ notes:['La pêche de l’anguille, de la bouvière et du nase est interdite.','Les écrevisses ne peuvent pas être pêchées par les pêcheurs de loisir.','Poisson protégé ou sous la taille minimale et viable : le remettre à l’eau immédiatement et avec précaution.','Maximum 3 lignes (hors gambe, ligne à leurres et traîne) ; traîne : 8 appâts par pêcheur, 16 par bateau.','Une demi-heure avant l’ouverture : naviguer avec engins secs permis. Une demi-heure après la fermeture : plus d’engins ni de poissons sur le lac.','Toute prise est à inscrire dans le carnet de contrôle.']};
+const regGet=()=>S.reg||REG0;
+const mdOf=d=>pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const periodsFor=(r,y)=>r.open_by_year?(r.open_by_year[y]||[]):(r.open||[]);
+function regState(sp,d){const r=regGet().especes[sp];if(!r)return{known:false,open:true};if(r.interdit)return{known:true,open:false,interdit:true};
+ const inP=dd=>{const m=mdOf(dd);return periodsFor(r,dd.getFullYear()).some(([a,b])=>m>=a&&m<=b)};const o=inP(d);
+ for(let i=1;i<=400;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);if(inP(x)!==o)return{known:true,open:o,change:x,days:i,r}}
+ return{known:true,open:o,r}}
+const fmtD=d=>pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear();
+function hoursInfo(){const R=regGet().heures,d=new Date(),j=new Date(d.getFullYear(),0,1).getTimezoneOffset(),u=new Date(d.getFullYear(),6,1).getTimezoneOffset(),ete=d.getTimezoneOffset()<Math.max(j,u);
+ const[o,c]=ete?R.ete:R.hiver,t=d.getHours()+d.getMinutes()/60;let st,cls='';
+ if(t<o){st='Ouverture dans '+fh((o-t)*3600000);cls='mut'}else if(t>=c){st='Fermé · réouverture demain à '+o+' h';cls='mut'}else{const left=(c-t)*3600000;st='Fermeture dans '+fh(left);cls=left<3600000?'warn':'ok'}
+ return{o,c,ete,st,cls}}
+function regWarn(d){const sp=grp(d.espece),r=regGet().especes[sp];if(!r)return'';const dt=d.date_heure?toDate(d.date_heure):new Date(),m=[];
+ if(r.interdit)m.push('Pêche interdite pour cette espèce : à remettre à l’eau.');
+ else{const st=regState(sp,dt);if(!st.open)m.push('Espèce protégée à cette date'+(st.change?' (réouverture le '+fmtD(st.change)+')':'')+' : à remettre à l’eau.');
+  if(r.min&&d.taille_cm!=null&&d.taille_cm<r.min)m.push('Sous la taille minimale ('+r.min+' cm) : à remettre à l’eau.');}
+ if(r.note&&m.length===0&&d.espece==='Perche')m.push(r.note);
+ return m.length?`<div style="margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--gold);color:var(--gold);font-size:14px">⚠️ ${m.join('<br>')}</div>`:''}
+function vHomeReg(){const R=regGet(),h=hoursInfo(),now=new Date();
+ const sp=Object.entries(R.especes).filter(([k,r])=>!r.interdit);
+ const closed=sp.map(([k])=>[k,regState(k,now)]).filter(([k,s])=>!s.open);
+ const soon=sp.map(([k])=>[k,regState(k,now)]).filter(([k,s])=>s.open&&s.change&&s.days<=21);
+ return `<div class="card"><h3>Réglementation · ${PLAN_EAU}</h3>
+ <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span style="font-family:Georgia,serif;font-size:26px;color:var(--gold)">${h.o} h – ${h.c} h</span><span class="pill">${h.ete?'heure d’été':'heure d’hiver'}</span></div>
+ <div style="margin:4px 0 10px;color:${h.cls==='warn'?'var(--gold)':h.cls==='ok'?'var(--acc)':'var(--mut)'}">${h.st}</div>
+ ${closed.length?`<div style="margin-bottom:8px;font-size:14px"><b>Protégé aujourd’hui</b>${closed.map(([k,s])=>`<div style="display:flex;align-items:center;margin-top:4px">${fishImg(k,22)}<span>🔒 ${k}${s.change?' · réouverture le '+fmtD(s.change):''}</span></div>`).join('')}</div>`:''}
+ ${soon.length?`<div style="margin-bottom:8px;font-size:14px;color:var(--gold)">${soon.map(([k,s])=>`⏳ ${k} : fermeture le ${fmtD(s.change)} (dans ${s.days} j)`).join('<br>')}</div>`:''}
+ <div class="chips" style="margin:6px 0 12px">${sp.filter(([k,r])=>r.min).map(([k,r])=>`<span class="pill" style="font-size:13px;padding:4px 10px">${k} ≥ ${r.min} cm</span>`).join('')}</div>
+ <button class="btn sec small" data-go="rules">Voir le détail de la réglementation</button></div>`}
+function vRules(){const R=regGet(),now=new Date(),today=nowStr().slice(0,10),yr=String(now.getFullYear()),h=hoursInfo();
+ const kept=(sp,f)=>S.prises.filter(p=>grp(p.espece)===sp&&p.garde==='Gardé'&&f(p.date_heure||'')).reduce((a,p)=>a+(p.nombre||1),0);
+ const rows=Object.entries(R.especes).map(([k,r])=>{const st=regState(k,now);
+  const stat=r.interdit?'<span style="color:var(--red)">Pêche interdite</span>':st.open?`<span style="color:var(--acc)">Ouverte</span>${st.change?' · jusqu’au '+fmtD(new Date(st.change.getTime()-86400000)):''}`:`<span style="color:var(--red)">Protégée</span>${st.change?' · réouverture le '+fmtD(st.change):''}`;
+  const per=r.interdit?'':periodsFor(r,now.getFullYear()).map(([a,b])=>a.split('-').reverse().join('.')+' → '+b.split('-').reverse().join('.')).join(' et ');
+  return `<div class="item" style="cursor:default;align-items:flex-start">${fishImg(k,30)}<div class="m"><b>${k}</b><div style="font-size:14px">${stat}</div><small>${per?'Périodes ouvertes : '+per:''}${r.min?' · taille min. '+r.min+' cm':''}${r.jour?' · '+r.jour+'/jour, '+r.an+'/an':''}</small>${r.jour?`<small>Gardés : ${kept(k,d=>d.slice(0,10)===today)}/${r.jour} aujourd’hui · ${kept(k,d=>d.slice(0,4)===yr)}/${r.an} cette année</small>`:''}${r.note?`<small style="color:var(--gold)">${r.note}</small>`:''}</div></div>`}).join('');
+ return `<div class="top"><div><h1>Réglementation</h1><div class="sub">${PLAN_EAU} · ${R.annee}</div></div><button class="chip" data-go="home" style="min-height:40px">← Accueil</button></div>
+ <div class="card"><h3>Heures de pêche</h3><div style="font-family:Georgia,serif;font-size:26px;color:var(--gold)">${h.o} h – ${h.c} h <span class="pill">${h.ete?'heure d’été':'heure d’hiver'}</span></div><div class="mut" style="font-size:14px;margin-top:6px">Été : ${R.heures.ete[0]} h – ${R.heures.ete[1]} h · Hiver : ${R.heures.hiver[0]} h – ${R.heures.hiver[1]} h</div></div>
+ <div class="card"><h3>Espèces</h3>${rows}<div class="mut" style="font-size:13px;margin-top:8px">Les espèces non listées (carpe, tanche, gardon, etc.) n’ont pas de période de protection ni de taille minimale dans ce résumé.</div></div>
+ <div class="card"><h3>À savoir</h3>${R.notes.map(n=>`<div style="margin:6px 0;font-size:14px">• ${n}</div>`).join('')}</div>
+ <div class="card"><div class="mut" style="font-size:13px">${R.source}</div></div>`}
 /* ---------- statistiques ---------- */
 const grp=e=>e&&e.startsWith('Carpe')?'Carpe':e;
 const yOf=d=>d?d.slice(0,4):null;
@@ -228,16 +422,16 @@ function statData(mode,year){const sm=Object.fromEntries(S.sessions.map(s=>[s.id
  const ss=S.sessions.filter(s=>s.fin&&(year==='all'||yOf(s.debut)===year)&&(mode==='all'||s.mode===mode));
  const ps=S.prises.filter(p=>(year==='all'||yOf(p.date_heure)===year)&&(mode==='all'||(p.session_id&&sm[p.session_id]&&sm[p.session_id].mode===mode)));
  return{ss,ps,sm}}
-function bars(rows,max,unit){return rows.map(([l,v,sub])=>`<div style="display:flex;align-items:center;gap:10px;margin:8px 0"><div style="width:96px;font-size:14px">${esc(l)}</div><div style="flex:1;background:var(--bg);border-radius:8px;height:22px"><div style="width:${max?Math.max(2,v/max*100):0}%;height:100%;background:var(--acc);border-radius:8px"></div></div><div style="width:${unit?64:36}px;text-align:right;font-family:Georgia,serif">${v}${unit||''}</div></div>${sub?`<div class="mut" style="font-size:12px;margin:-4px 0 4px 106px">${sub}</div>`:''}`).join('')}
+function bars(rows,max,unit){return rows.map(([l,v,sub])=>`<div style="display:flex;align-items:center;gap:10px;margin:8px 0"><div style="width:128px;font-size:14px;display:flex;align-items:center">${(FISH[l]||l==='Carpe')?fishImg(l==='Carpe'?'Carpe commune':l,18):''}${esc(l)}</div><div style="flex:1;background:var(--bg);border-radius:8px;height:22px"><div style="width:${max?Math.max(2,v/max*100):0}%;height:100%;background:var(--acc);border-radius:8px"></div></div><div style="width:${unit?64:36}px;text-align:right;font-family:Georgia,serif">${v}${unit||''}</div></div>${sub?`<div class="mut" style="font-size:12px;margin:-4px 0 4px 106px">${sub}</div>`:''}`).join('')}
 function vStats(){const st=S.stat;
  const years=[...new Set([...S.sessions.map(s=>yOf(s.debut)),...S.prises.map(p=>yOf(p.date_heure))].filter(Boolean))].sort().reverse();
  const chips=(k,arr,cur)=>`<div class="chips" style="margin:6px 0">${arr.map(([v,l])=>`<button class="chip ${cur===v?'on':''}" data-${k}="${v}" style="min-height:38px;padding:0 14px">${l}</button>`).join('')}</div>`;
  let h=`<div class="top"><div><h1>Statistiques</h1><div class="sub">${PLAN_EAU}</div></div></div>
- <div class="seg" style="margin-bottom:10px">${[['vue','Vue'],['ans','Années'],['tro','Trophées']].map(([k,l])=>`<button class="${st.tab===k?'on':''}" data-st="${k}">${l}</button>`).join('')}</div>`;
+ <div class="seg" style="margin-bottom:10px">${[['vue','Vue'],['ans','Années'],['tro','Trophées'],['cond','Conditions']].map(([k,l])=>`<button class="${st.tab===k?'on':''}" data-st="${k}">${l}</button>`).join('')}</div>`;
  if(st.tab!=='ans')h+=chips('yr',[['all','Toutes'],...years.map(y=>[y,y])],st.year);
  h+=chips('md',[['all','Tout'],['Leurre','Leurre'],['Posé','Posé']],st.mode);
  if(!S.prises.length&&!S.sessions.length)return h+'<div class="card"><div class="empty">Pas encore de données. Importe tes anciennes prises dans Réglages ou démarre une session.</div></div>';
- return h+(st.tab==='vue'?stVue():st.tab==='ans'?stAns():stTro())}
+ return h+(st.tab==='vue'?stVue():st.tab==='ans'?stAns():st.tab==='cond'?stCond():stTro())}
 function stVue(){const{ss,ps}=statData(S.stat.mode,S.stat.year);
  const tot=ss.reduce((a,s)=>a+sdur(s),0),mx=ss.reduce((a,s)=>!a||sdur(s)>sdur(a)?s:a,null);
  const sup=k=>{const x=ss.filter(s=>s.support===k);return{n:x.length,ms:x.reduce((a,s)=>a+sdur(s),0)}},b=sup('Bateau'),o=sup('Bord');
@@ -257,23 +451,45 @@ function stAns(){const mode=S.stat.mode,{ss,ps}=statData(mode,'all');
  return `<div class="card"><h3>Année la plus productive</h3><div style="font-family:Georgia,serif;font-size:34px;color:var(--gold)">${best.y}</div><div class="mut">${best.n} prises${best.sorties?' · '+best.sorties+' sorties · '+best.h+' h':' · importée, sans durée de sortie'}</div></div>
  <div class="card"><h3>Prises par année</h3><div style="display:flex;align-items:flex-end;gap:6px;height:150px">${R.map(r=>`<div style="flex:1;text-align:center"><div style="font-size:12px;color:var(--mut)">${r.n}</div><div style="height:${Math.max(3,r.n/mxN*110)}px;background:${r.sorties?'var(--acc)':'transparent'};border:2px ${r.sorties?'solid':'dashed'} ${r===best?'var(--gold)':'var(--acc)'};border-radius:6px 6px 0 0"></div><div style="font-size:12px;margin-top:4px">’${r.y.slice(2)}</div></div>`).join('')}</div><div class="mut" style="font-size:12px;margin-top:8px">Barres en pointillés : année importée, sans durée de sortie.</div></div>
  <div class="card"><h3>Détail</h3><div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:6px 8px;font-size:15px"><b class="mut" style="font-size:12px">Année</b><b class="mut" style="font-size:12px">Sorties</b><b class="mut" style="font-size:12px">Heures</b><b class="mut" style="font-size:12px">Prises</b>${[...R].reverse().map(r=>`<span>${r.y}${r.y===nowY?' <small class="mut">en cours</small>':''}${!r.sorties?' <small class="mut">importé</small>':''}</span><span>${r.sorties||'—'}</span><span>${r.sorties?r.h+' h':'—'}</span><span>${r.n}</span>`).join('')}</div></div>`}
-function stTro(){const{ps}=statData(S.stat.mode,S.stat.year),sz=p=>p.taille_cm!=null?p.taille_cm:-1;
- const withS=ps.filter(p=>p.taille_cm!=null||p.poids_kg!=null),big=withS.reduce((a,p)=>!a||sz(p)>sz(a)||(sz(p)===sz(a)&&(p.poids_kg||0)>(a.poids_kg||0))?p:a,null);
- const rec=Object.keys(S.seuils).map(sp=>{const l=ps.filter(p=>grp(p.espece)===sp);return[sp,l.reduce((a,p)=>!a||sz(p)>sz(a)||(sz(p)===sz(a)&&(p.poids_kg||0)>(a.poids_kg||0))?p:a,null)]});
+function stTro(){const{ps}=statData(S.stat.mode,S.stat.year),sz=p=>p.taille_cm!=null?p.taille_cm:-1,wt=p=>p.poids_kg!=null?p.poids_kg:-1;
+ const best=(l,f,g)=>l.reduce((a,p)=>!a||f(p)>f(a)||(f(p)===f(a)&&g(p)>g(a))?p:a,null);
+ const big=best(ps.filter(p=>p.taille_cm!=null),sz,wt),heavy=best(ps.filter(p=>p.poids_kg!=null),wt,sz);
+ const present=[...new Set(ps.map(p=>grp(p.espece)).filter(Boolean))];
+ const sps=[...new Set([...Object.keys(S.seuils),...present])].sort((a,b)=>(a in S.seuils?0:1)-(b in S.seuils?0:1)||a.localeCompare(b));
+ const rec=sps.map(sp=>{const l=ps.filter(p=>grp(p.espece)===sp);return[sp,best(l,sz,wt)||best(l,wt,sz)]}).filter(([sp,p])=>p||sp in S.seuils);
  const isT=p=>{const t=S.seuils[grp(p.espece)];return t&&(t.u==='cm'?p.taille_cm!=null&&p.taille_cm>=t.v:p.poids_kg!=null&&p.poids_kg>=t.v)};
  const tr=ps.filter(isT),byY={};tr.forEach(p=>{const y=yOf(p.date_heure)||'sans date';byY[y]=(byY[y]||0)+1});
  const line=p=>`${p.taille_cm!=null?p.taille_cm+' cm':''}${p.taille_cm!=null&&p.poids_kg!=null?' · ':''}${p.poids_kg!=null?p.poids_kg+' kg':''}`;
- if(big&&big.photo_id)setTimeout(async()=>{const ph=await get('photos',big.photo_id),e=$('#bigph');if(ph&&e){e.src=URL.createObjectURL(ph.blob);e.style.display='block'}},0);
- return `<div class="card"><h3>Plus grand poisson</h3>${big?`<img id="bigph" style="display:none;width:100%;border-radius:12px;margin-bottom:10px" alt=""><div style="font-family:Georgia,serif;font-size:26px;color:var(--gold)">${esc(big.espece)} · ${line(big)}</div><div class="mut">${dmy(big.date_heure)}</div>`:'<div class="empty">Aucune taille ou poids enregistré.</div>'}</div>
- <div class="card"><h3>Record par espèce</h3>${rec.map(([sp,p])=>`<div class="item" ${p?`data-edit="${p.id}"`:'style="cursor:default"'}><div class="big" style="min-width:90px;font-size:17px">${sp}</div><div class="m"><b>${p?line(p):'—'}</b><small>${p?dmy(p.date_heure):''}</small></div></div>`).join('')}</div>
- <div class="card"><h3>Seuils trophée <span class="mut" style="font-weight:400;font-size:14px">· à toi de choisir</span></h3>${Object.entries(S.seuils).map(([sp,t])=>`<div style="display:flex;align-items:center;gap:10px;margin:8px 0"><div style="flex:1">${sp} ≥</div><input class="in" style="width:96px;text-align:right" inputmode="decimal" data-seuil="${sp}" value="${t.v}"><div style="width:30px" class="mut">${t.u}</div></div>`).join('')}
+ const pid=big&&big.photo_id?big.photo_id:(heavy&&heavy.photo_id)||null;
+ if(pid)setTimeout(async()=>{const ph=await get('photos',pid),e=$('#bigph');if(ph&&e){e.src=URL.createObjectURL(ph.blob);e.style.display='block'}},0);
+ const card=(t,p)=>p?`<div class="item" data-edit="${p.id}" style="border:0;padding:6px 0">${fishImg(p.espece,44)}<div class="m"><small>${t}</small><b style="font-family:Georgia,serif;font-size:20px;color:var(--gold)">${esc(p.espece)} · ${line(p)}</b><small>${dmy(p.date_heure)}</small></div></div>`:'';
+ return `<div class="card"><h3>Plus grands poissons</h3>${big||heavy?`<img id="bigph" style="display:none;width:100%;border-radius:12px;margin-bottom:10px" alt="">${card('Le plus long',big)}${heavy&&(!big||heavy.id!==big.id)?card('Le plus lourd',heavy):''}`:'<div class="empty">Aucune taille ou poids enregistré.</div>'}</div>
+ <div class="card"><h3>Record par espèce</h3>${rec.length?rec.map(([sp,p])=>`<div class="item" ${p?`data-edit="${p.id}"`:'style="cursor:default"'}>${fishImg(sp,38)}<div class="m"><b>${sp}</b><small>${p?line(p)+' · '+dmy(p.date_heure):'—'}</small></div></div>`).join(''):'<div class="empty">Aucune prise.</div>'}</div>
+ <div class="card"><h3>Seuils trophée <span class="mut" style="font-weight:400;font-size:14px">· à toi de choisir</span></h3>${Object.entries(S.seuils).map(([sp,t])=>`<div style="display:flex;align-items:center;gap:10px;margin:8px 0">${fishImg(sp,30)}<div style="flex:1">${sp} ≥</div><input class="in" style="width:96px;text-align:right" inputmode="decimal" data-seuil="${sp}" value="${t.v}"><div style="width:30px" class="mut">${t.u}</div></div>`).join('')}
  <div class="mut" style="margin-top:8px">${tr.length?'Trophées : '+Object.entries(byY).sort().map(([y,n])=>n+' en '+y).join(' · '):'Aucun trophée avec ces seuils.'}</div></div>`}
+
+function stCond(){const{ps}=statData(S.stat.mode,S.stat.year),M=ps.filter(p=>p.meteo_pression_hpa!=null),D=ps.filter(p=>p.profondeur_m!=null);
+ const band=(arr,f,labels)=>{const c=labels.map(l=>[l,0]);arr.forEach(p=>{const i=f(p);if(i>=0)c[i][1]+=(p.nombre||1)});return c};
+ const blk=(t,rows)=>{const mx=Math.max(...rows.map(r=>r[1]),0);return `<div class="card"><h3>${t}</h3>${mx?bars(rows,mx):'<div class="empty">Pas encore de données.</div>'}</div>`};
+ const pr=band(M,p=>{const x=p.meteo_pression_hpa;return x<1005?0:x<1013?1:x<1020?2:3},['< 1005 hPa','1005–1013','1013–1020','> 1020 hPa']);
+ const tr=band(M.filter(p=>p.meteo_tendance_3h!=null),p=>{const x=p.meteo_tendance_3h;return x<=-1?0:x>=1?2:1},['↘ Baisse','→ Stable','↗ Hausse']);
+ const vt=band(M,p=>{const x=p.meteo_vent_kmh;return x<8?0:x<18?1:x<30?2:3},['< 8 km/h','8–18','18–30','> 30 km/h']);
+ const tp=band(M,p=>{const x=p.meteo_temp_c;return x<5?0:x<12?1:x<20?2:3},['< 5 °C','5–12','12–20','> 20 °C']);
+ const pf=band(D,p=>{const x=p.profondeur_m;return x<2?0:x<4?1:x<7?2:x<12?3:4},['< 2 m','2–4 m','4–7 m','7–12 m','> 12 m']);
+ return `<div class="card"><div class="mut" style="font-size:14px">${M.length} prises sur ${ps.length} ont leur météo, ${D.length} ont leur profondeur. Le graphique montre dans quelles conditions tu as pris tes poissons ; sans le temps passé pêcher, il ne dit pas encore quelles conditions sont les meilleures.</div></div>`+blk('Pression (hPa)',pr)+blk('Tendance de la pression sur 3 h',tr)+blk('Vent',vt)+blk('Température',tp)+blk('Profondeur',pf)}
 /* ---------- réglages / export ---------- */
 function vReg(){return `<div class="top"><div><h1>Réglages</h1><div class="sub">Données et export</div></div></div>
  <div class="card"><h3>Exporter pour QGIS</h3><p class="mut" style="margin:0 0 12px;font-size:14px">Un fichier zip avec prises.csv, poses.csv, sessions.csv et les photos (dossier DCIM). Positions en WGS84 (EPSG:4326), prêtes pour l'import décrit dans le guide.</p><button class="btn" data-act="export">Exporter (zip)</button></div>
  <div class="card"><h3>Sauvegarde complète</h3><p class="mut" style="margin:0 0 12px;font-size:14px">Un fichier JSON avec tout ce que contient l'app. Garde-le dans OneDrive.</p><button class="btn sec" data-act="backup">Télécharger la sauvegarde</button>
  <label class="btn sec" style="margin-top:10px;cursor:pointer">Restaurer une sauvegarde<input type="file" accept=".json,application/json" id="restore" hidden></label></div>
  ${SEED.length?`<div class="card"><h3>Anciennes prises</h3><p class="mut" style="margin:0 0 12px;font-size:14px">Importe les ${SEED.length} prises du gpkg (une seule fois).</p><button class="btn sec" data-act="seed">Importer mes anciennes prises</button></div>`:''}
+ <div class="card"><h3>Bathymétrie (profondeur automatique)</h3><p class="mut" style="margin:0 0 10px;font-size:14px">${S.grid?`Installée : cellules de ${S.grid.cell} m (${S.grid.W}×${S.grid.H}) (${S.grid.date||''}).`:'Pas encore installée : la profondeur reste à saisir à la main.'}</p>
+ <label class="btn sec" style="cursor:pointer">${S.grid?'Remplacer les fichiers':'Choisir les fichiers swissBATHY3D (.tif)'}<input type="file" accept=".tif,.tiff,image/tiff" multiple id="bathy" hidden></label>
+ <label class="lbl">Résolution de la grille (au prochain import)</label><div class="seg">${[1,2,5].map(r=>`<button class="${S.res===r?'on':''}" data-res="${r}">${r} m</button>`).join('')}</div><div class="sub" style="margin-top:4px">1 m = plus fin mais plus lourd (jusqu'à plusieurs dizaines de Mo) et import plus long.</div>
+ <label class="lbl">Niveau moyen du lac (m)</label><input class="in" inputmode="decimal" id="niveau" value="${S.level}"><div class="sub" style="margin-top:4px">Profondeur = niveau du lac − altitude du fond. Le Lac de Morat est autour de 429,3 m.</div>
+ <button class="btn sec" style="margin-top:10px" data-act="depthfill">Calculer la profondeur des prises existantes</button></div>
+ <div class="card"><h3>Météo des prises</h3><p class="mut" style="margin:0 0 10px;font-size:14px" id="metstat">${S.prises.filter(p=>p.meteo_pression_hpa!=null).length} prises sur ${S.prises.filter(p=>p.date_heure).length} ont leur météo (Open-Meteo, pression, vent, pluie, température, nuages). Elle se complète toute seule quand l'app a du réseau.</p><button class="btn sec" data-act="meteofill">Compléter la météo maintenant</button></div>
+ <div class="card"><h3>Réglementation (avancé)</h3><p class="mut" style="margin:0 0 10px;font-size:14px">Le texte ci-dessous contient les périodes, tailles et quotas affichés sur l'accueil. Corrige-le d'après les PDF officiels.</p><textarea class="in" id="regjson" style="min-height:160px;font-size:12px;font-family:monospace">${esc(JSON.stringify(regGet(),null,1))}</textarea><div class="row" style="margin-top:10px"><button class="btn sec small" data-act="regsave">Enregistrer</button><button class="btn sec small" data-act="regreset">Valeurs d'origine</button></div></div>
  <div class="card"><h3>Stockage</h3><p class="mut" style="margin:0;font-size:14px" id="storage">…</p></div>`}
 /* ---------- après rendu : cartes, minuteurs ---------- */
 function after(){
@@ -287,7 +503,7 @@ function after(){
  if(S.view==='reg'&&navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{const el=$('#storage');if(el)el.textContent=`${(e.usage/1048576).toFixed(1)} Mo utilisés sur l'appareil.`});
  else if(S.view==='reg'){const el=$('#storage');if(el)el.textContent='Stockage local actif.'}
  tickNow()}
-function setPoint(lat,lon,src,acc){const d=cur();d.lat=lat;d.lon=lon;d.src=src;d.acc=acc??null;const e=$('#posinfo');if(e)e.textContent=posText()}
+function setPoint(lat,lon,src,acc){const d=cur();d.lat=lat;d.lon=lon;d.src=src;d.acc=acc??null;autoDepth(d);const e=$('#posinfo');if(e)e.textContent=posText();const di=$('#depthinfo');if(di)di.textContent=depthInfo(d);const pf=document.querySelector('[data-f=profondeur_m]');if(pf)pf.value=d.profondeur_m??''}
 function lastPoint(){if(fresh())return[fix.lat,fix.lon];const p=[...S.prises].reverse().find(x=>x.lat!=null);return p?[p.lat,p.lon]:null}
 function tickNow(){document.querySelectorAll('[data-dur]').forEach(e=>e.textContent=dur(Date.now()-toDate(e.dataset.dur)));
  document.querySelectorAll('[data-since]').forEach(e=>e.textContent=clock(Date.now()-toDate(e.dataset.since)))}
@@ -303,29 +519,32 @@ async function startSession(mode){const s=await put('sessions',{plan_eau:PLAN_EA
  await load();startGPS();getFixOnce();go('session')}
 async function openNew(extra){S.back='session';S.draft=newDraft(extra);
  if(!extra||extra.lat==null){if(fresh())Object.assign(S.draft,{lat:fix.lat,lon:fix.lon,acc:fix.acc,src:'GPS'});else{const f=await getFixOnce();if(f)Object.assign(S.draft,{lat:f.lat,lon:f.lon,acc:f.acc,src:'GPS'})}}
- go('prise')}
+  autoDepth(S.draft);go('prise')}
 async function savePrise(){readForm();const d=S.draft;
  if(!d.espece){toast('Choisis une espèce');return}
  if(d.lat==null&&!confirm('Aucune position. Enregistrer quand même ?'))return;
  let photo_id=d.photo_id||null;
  if(d.photoBlob){const ph=await put('photos',{blob:d.photoBlob,date:d.date_heure,name:'DCIM/'+d.date_heure.replace(/[- :]/g,'').slice(0,15)+'.jpg'});photo_id=ph.id}
  const o={id:d.id,session_id:d.session_id??(S.active?S.active.id:null),pose_id:d.pose_id||null,plan_eau:PLAN_EAU,date_heure:d.date_heure,espece:d.espece,nombre:d.nombre||1,taille_cm:d.taille_cm,poids_kg:d.poids_kg,garde:d.garde,photo_id,
-  technique:null,leurre_type:null,leurre_couleur:null,profondeur_m:d.profondeur_m,profondeur_source:d.profondeur_m!=null?'Manuel':null,precision_gps_m:d.acc!=null?Math.round(d.acc*10)/10:null,lat:d.lat,lon:d.lon,importe:d.importe||0,remarques:d.remarques||null,appat:d.appat||null,arome:d.arome||null,amorcage:d.amorcage||null};
+  technique:null,leurre_type:null,leurre_couleur:null,profondeur_m:d.profondeur_m,profondeur_source:d.profondeur_m==null?null:(d.profondeur_m===d.prof_auto?'Bathymétrie':'Manuel'),precision_gps_m:d.acc!=null?Math.round(d.acc*10)/10:null,lat:d.lat,lon:d.lon,importe:d.importe||0,remarques:d.remarques||null,appat:d.appat||null,arome:d.arome||null,amorcage:d.amorcage||null};
  if(isLeurre(d)){o.technique=d.technique;o.leurre_type=d.leurre_type;o.leurre_couleur=d.leurre_couleur;S.last={technique:d.technique,leurre_type:d.leurre_type,leurre_couleur:d.leurre_couleur};await kvSet('last',S.last)}
 
  if(o.id==null)delete o.id;
+ const MK=['meteo_pression_hpa', 'meteo_tendance_3h', 'meteo_temp_c', 'meteo_vent_kmh', 'meteo_vent_dir', 'meteo_pluie_mm', 'meteo_pluie_24h', 'meteo_nuages_pct'];
+ if(!d.id||d._dt0===d.date_heure)MK.forEach(k=>{if(d[k]!=null)o[k]=d[k]});
+ if(d.id&&d._dt0!==d.date_heure)o.meteo_ko=false;
  if(d.pose_id){const p=S.poses.find(x=>x.id===d.pose_id);if(p){p.resultat='Touche';await put('poses',p);o.appat=p.appat;o.arome=p.arome||null;o.amorcage=p.amorcage||null}}
  await put('prises',o);await load();S.draft=null;toast('Prise enregistrée ✓');
- backTo()}
+ backTo();meteoBackfill()}
 function csv(rows,cols){const q=v=>{if(v==null)return'';v=String(v);return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
  return '﻿'+cols.join(',')+'\n'+rows.map(r=>cols.map(c=>q(r[c])).join(',')).join('\n')+'\n'}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 async function doExport(){if(!window.JSZip){toast('Export indisponible (JSZip non chargé)');return}
  const z=new JSZip(),photos=await all('photos'),pm=Object.fromEntries(photos.map(p=>[p.id,p]));
- const pr=S.prises.map(p=>({fid:p.id,date_heure:p.date_heure,espece:p.espece,nombre:p.nombre,taille_cm:p.taille_cm,poids_kg:p.poids_kg,garde:p.garde,longitude:p.lon,latitude:p.lat,session_id:p.session_id,pose_id:p.pose_id,plan_eau:p.plan_eau,technique:p.technique,leurre_type:p.leurre_type,leurre_couleur:p.leurre_couleur,appat:p.appat,arome:p.arome,amorcage:p.amorcage,profondeur_m:p.profondeur_m,profondeur_source:p.profondeur_source,precision_gps_m:p.precision_gps_m,importe:p.importe,photo:p.photo_id&&pm[p.photo_id]?pm[p.photo_id].name:'',remarques:p.remarques}));
- z.file('prises.csv',csv(pr,Object.keys(pr[0]||{fid:1,date_heure:1,espece:1,nombre:1,taille_cm:1,poids_kg:1,garde:1,longitude:1,latitude:1,session_id:1,pose_id:1,plan_eau:1,technique:1,leurre_type:1,leurre_couleur:1,appat:1,arome:1,amorcage:1,profondeur_m:1,profondeur_source:1,precision_gps_m:1,importe:1,photo:1,remarques:1})));
+ const pr=S.prises.map(p=>({fid:p.id,date_heure:p.date_heure,espece:p.espece,nombre:p.nombre,taille_cm:p.taille_cm,poids_kg:p.poids_kg,garde:p.garde,longitude:p.lon,latitude:p.lat,session_id:p.session_id,pose_id:p.pose_id,plan_eau:p.plan_eau,technique:p.technique,leurre_type:p.leurre_type,leurre_couleur:p.leurre_couleur,appat:p.appat,arome:p.arome,amorcage:p.amorcage,profondeur_m:p.profondeur_m,profondeur_source:p.profondeur_source,precision_gps_m:p.precision_gps_m,importe:p.importe,meteo_pression_hpa:p.meteo_pression_hpa,meteo_tendance_3h:p.meteo_tendance_3h,meteo_temp_c:p.meteo_temp_c,meteo_vent_kmh:p.meteo_vent_kmh,meteo_vent_dir:p.meteo_vent_dir,meteo_pluie_mm:p.meteo_pluie_mm,meteo_pluie_24h:p.meteo_pluie_24h,meteo_nuages_pct:p.meteo_nuages_pct,photo:p.photo_id&&pm[p.photo_id]?pm[p.photo_id].name:'',remarques:p.remarques}));
+ z.file('prises.csv',csv(pr,Object.keys(pr[0]||{fid:1,date_heure:1,espece:1,nombre:1,taille_cm:1,poids_kg:1,garde:1,longitude:1,latitude:1,session_id:1,pose_id:1,plan_eau:1,technique:1,leurre_type:1,leurre_couleur:1,appat:1,arome:1,amorcage:1,profondeur_m:1,profondeur_source:1,precision_gps_m:1,importe:1,meteo_pression_hpa:1,meteo_tendance_3h:1,meteo_temp_c:1,meteo_vent_kmh:1,meteo_vent_dir:1,meteo_pluie_mm:1,meteo_pluie_24h:1,meteo_nuages_pct:1,photo:1,remarques:1})));
  z.file('sessions.csv',csv(S.sessions.map(s=>({session_id:s.id,plan_eau:s.plan_eau,debut:s.debut,fin:s.fin,mode:s.mode,support:s.support,remarques:s.remarques})),['session_id','plan_eau','debut','fin','mode','support','remarques']));
- z.file('poses.csv',csv(S.poses.map(p=>({pose_id:p.id,session_id:p.session_id,canne:p.canne,appat:p.appat,arome:p.arome,amorcage:p.amorcage,mise_a_l_eau:p.mise_a_l_eau,relevee:p.relevee,resultat:p.resultat,longitude:p.lon,latitude:p.lat,precision_gps_m:p.acc})),['pose_id','session_id','canne','appat','arome','amorcage','mise_a_l_eau','relevee','resultat','longitude','latitude','precision_gps_m']));
+ z.file('poses.csv',csv(S.poses.map(p=>({pose_id:p.id,session_id:p.session_id,canne:p.canne,appat:p.appat,arome:p.arome,amorcage:p.amorcage,mise_a_l_eau:p.mise_a_l_eau,relevee:p.relevee,resultat:p.resultat,profondeur_m:p.profondeur_m,profondeur_source:p.profondeur_source,longitude:p.lon,latitude:p.lat,precision_gps_m:p.acc})),['pose_id','session_id','canne','appat','arome','amorcage','mise_a_l_eau','relevee','resultat','profondeur_m','profondeur_source','longitude','latitude','precision_gps_m']));
  photos.forEach(p=>z.file(p.name,p.blob));
  dl(await z.generateAsync({type:'blob'}),'journal_peche_'+nowStr().slice(0,10)+'.zip');toast('Export prêt')}
 async function backup(){const photos=await all('photos');
@@ -339,13 +558,13 @@ async function restore(file){const j=JSON.parse(await file.text());if(!j.prises)
  await load();render();toast('Sauvegarde restaurée')}
 async function seed(){if(S.prises.some(p=>p.importe)&&!confirm('Des prises importées existent déjà. Importer à nouveau ?'))return;
  for(const r of SEED)await put('prises',{session_id:null,pose_id:null,plan_eau:r.plan_eau,date_heure:r.date_heure,espece:r.espece,nombre:1,taille_cm:r.taille_cm,poids_kg:r.poids_kg,garde:null,photo_id:null,technique:null,leurre_type:null,leurre_couleur:null,profondeur_m:null,profondeur_source:null,precision_gps_m:null,lat:r.lat,lon:r.lon,importe:1,remarques:r.remarques});
- await load();render();toast(SEED.length+' prises importées ✓')}
+ await load();render();toast(SEED.length+' prises importées ✓');meteoBackfill()}
 const backTo=()=>{let b=S.back||'home';if(b==='session'&&!S.active)b='home';if(b==='sess'&&!S.sd)b='hist';go(b)};
 async function openPose(c){S.back='session';S.pd={canne:c,appat:'Bouillette',arome:'Naturel',amorcage:'',mise_a_l_eau:nowStr(),relevee:null,resultat:null,src:'GPS'};
- const f=fresh()?fix:await getFixOnce();if(f)Object.assign(S.pd,{lat:f.lat,lon:f.lon,acc:Math.round(f.acc)});go('pose')}
+ const f=fresh()?fix:await getFixOnce();if(f)Object.assign(S.pd,{lat:f.lat,lon:f.lon,acc:Math.round(f.acc)});autoDepth(S.pd);go('pose')}
 async function savePose(){readForm();const d=S.pd;if(!AROME_OK(d.appat))d.arome=null;
  if(d.lat==null&&!confirm('Aucune position. Enregistrer quand même ?'))return;
- const o={...d};delete o.src;if(d.src==='GPS'&&d.acc!=null)o.acc=Math.round(d.acc);
+ const o={...d};delete o.src;delete o.prof_auto;o.profondeur_source=d.profondeur_m==null?null:(d.profondeur_m===d.prof_auto?'Bathymétrie':'Manuel');if(d.src==='GPS'&&d.acc!=null)o.acc=Math.round(d.acc);
  if(o.id==null){o.session_id=S.active.id;o.plan_eau=PLAN_EAU;delete o.id}
  if(o.relevee&&!o.resultat)o.resultat='Rien';
  await put('poses',o);S.pd=null;await load();toast(d.id?'Canne modifiée ✓':'Canne à l\'eau ✓');backTo()}
@@ -364,6 +583,8 @@ async function delSess(){const d=S.sd,np=S.prises.filter(p=>p.session_id===d.id)
 /* ---------- événements ---------- */
 document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-edit],[data-sess],[data-editpose],label');if(!t)return;const D=t.dataset;
  if(D.go){if(S.view==='prise')return;go(D.go);return}
+ if(D.hq!=null){const q=D.hq;if(q==='x')S.hf={esp:'',from:'',to:''};else{const y=new Date().getFullYear(),m=pad(new Date().getMonth()+1);const r=[[y+'-01-01',y+'-12-31'],[y+'-'+m+'-01',y+'-'+m+'-31'],[nowStr(new Date(Date.now()-30*86400000)).slice(0,10),'']][+q];S.hf.from=r[0];S.hf.to=r[1]}render();return}
+ if(D.res){S.res=+D.res;await kvSet('res',S.res);render();return}
  if(D.st){S.stat.tab=D.st;render();return}
  if(D.yr){S.stat.year=D.yr;render();return}
  if(D.md){S.stat.mode=D.md;render();return}
@@ -371,12 +592,12 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(D.start){startSession(D.start);return}
  if(D.new){openNew();return}
  if(D.edit){const p=S.prises.find(x=>x.id==D.edit);if(!p)return;if(S.view==='sess')readForm();S.back=S.view==='hist'?'hist':(S.view==='session'?'session':(S.view==='sess'?'sess':'home'));
-   S.draft={...p,src:'Manuel',acc:p.precision_gps_m,technique:p.technique||'Lancer',technique_on:!!p.technique,leurre_type:p.leurre_type||'Shad',leurre_couleur:p.leurre_couleur||'Naturel',garde:p.garde||'Relâché',remarques:p.remarques||''};go('prise');return}
+   S.draft={...p,_dt0:p.date_heure,prof_auto:p.profondeur_source==='Bathymétrie'?p.profondeur_m:null,src:'Manuel',acc:p.precision_gps_m,technique:p.technique||'Lancer',technique_on:!!p.technique,leurre_type:p.leurre_type||'Shad',leurre_couleur:p.leurre_couleur||'Naturel',garde:p.garde||'Relâché',remarques:p.remarques||''};go('prise');return}
  if(D.seg){readForm();const[k,v]=D.seg.split('|');cur()[k]=v;const y=scrollY;render();scrollTo(0,y);return}
  if(D.esp){readForm();S.draft.espece=D.esp;const y=scrollY;render();scrollTo(0,y);return}
  if(D.nb){const i=$('#f_nombre');i.value=(parseInt(i.value)||0)+ +D.nb;readForm();return}
  if(D.pfopen){openPose(+D.pfopen);return}
- if(D.editpose){const p=S.poses.find(x=>x.id==D.editpose);if(S.view==='sess')readForm();S.back=S.view;S.pd={...p,src:'Manuel'};go('pose');return}
+ if(D.editpose){const p=S.poses.find(x=>x.id==D.editpose);if(S.view==='sess')readForm();S.back=S.view;S.pd={...p,prof_auto:p.profondeur_source==='Bathymétrie'?p.profondeur_m:null,src:'Manuel'};go('pose');return}
  if(D.sess){const x=S.sessions.find(q=>q.id==D.sess);S.back=S.view==='session'?'session':'hist';S.sd={...x};go('sess');return}
  if(D.touche){const p=S.poses.find(x=>x.id==D.touche);openNew({pose_id:p.id,technique_on:false,lat:p.lat??undefined,lon:p.lon??undefined,acc:p.acc??null,src:'GPS'});return}
  if(D.releve){const p=S.poses.find(x=>x.id==D.releve);p.relevee=nowStr();if(!p.resultat)p.resultat='Rien';await put('poses',p);await load();render();return}
@@ -395,17 +616,25 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   case'cancelsess':S.sd=null;backTo();break;
   case'savesess':saveSess();break;
   case'delsess':delSess();break;
+  case'regsave':try{const j=JSON.parse($('#regjson').value);if(!j.especes||!j.heures)throw 0;S.reg=j;await kvSet('reg',j);toast('Réglementation enregistrée ✓');render()}catch(_){toast('Texte invalide')}break;
+  case'regreset':S.reg=null;await kvSet('reg',null);render();toast('Valeurs d\'origine');break;
+  case'depthfill':backfillDepth();break;case'meteofill':meteoBackfill(true);break;
   case'export':doExport();break;case'backup':backup();break;case'seed':seed();break}
 });
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.f==='taille_cm'&&S.view==='prise'){readForm();const w=$('#regwarn');if(w)w.innerHTML=regWarn(S.draft)}});
 document.addEventListener('change',async e=>{const t=e.target;
  if(t.dataset.sel){readForm();const dd=cur();dd[t.dataset.sel]=t.value||dd[t.dataset.sel];const y=scrollY;render();scrollTo(0,y)}
  if(t.id==='f_photo'&&t.files[0]){readForm();S.draft.photoBlob=await resizePhoto(t.files[0]);S.draft.photoName=t.files[0].name;$('#ph').textContent='Photo prête : '+t.files[0].name}
+ if(t.dataset.sel||t.dataset.f){}
+ if(t.dataset.hf){S.hf[t.dataset.hf]=t.value;render();return}
  if(t.dataset.seuil){const k=t.dataset.seuil,v=num(t.value);if(v!=null){S.seuils[k].v=v;await kvSet('seuils',S.seuils)}render()}
+ if(t.id==='bathy'&&t.files.length)importBathy([...t.files]);
+ if(t.id==='niveau'){const v=num(t.value);if(v){S.level=v;await kvSet('niveau',v)}}
  if(t.id==='restore'&&t.files[0])restore(t.files[0])});
 /* ---------- démarrage ---------- */
-(async()=>{try{await openDB();S.last=await kvGet('last');S.seuils=(await kvGet('seuils'))||DEF_SEUILS;await load();
+(async()=>{try{await openDB();S.last=await kvGet('last');S.seuils=(await kvGet('seuils'))||DEF_SEUILS;S.level=(await kvGet('niveau'))||429.3;S.res=(await kvGet('res'))||5;S.reg=(await kvGet('reg'))||null;S.grid=await kvGet('bathy')||null;if(S.grid)S.grid.a=new Int16Array(S.grid.buf);await load();
  if(S.active){S.view='session'}}catch(err){document.getElementById('app').innerHTML='<div class="card">Le stockage local n\'est pas disponible dans ce navigateur.</div>';return}
- render();tick=setInterval(tickNow,1000);
+ render();tick=setInterval(tickNow,1000);setTimeout(()=>meteoBackfill(),1500);addEventListener('online',()=>meteoBackfill());
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 </script>
 </body>
